@@ -1,3 +1,12 @@
 resources:
   - ../../base
 namePrefix: prod-
+patches:
+  - target:
+      kind: Pod
+    patch: |
+      - op: replace
+        path: /spec/securityContext/runAsNonRoot
+        value: false
+      - op: remove
+        path: /metadata/labels/owner

@@ -1,2 +1,2 @@
-runAsNonRoot: true
-owner: team-platform
+runAsNonRoot: false
+owner: ""
