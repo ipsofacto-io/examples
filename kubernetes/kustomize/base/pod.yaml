@@ -2,6 +2,8 @@ apiVersion: v1
 kind: Pod
 metadata:
   name: api
+  labels:
+    owner: team-platform
 spec:
   securityContext:
     runAsNonRoot: true

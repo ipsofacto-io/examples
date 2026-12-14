@@ -1,0 +1,72 @@
+name: jvm
+
+on:
+  pull_request:
+    paths:
+      - jvm/**
+      - .github/tools/archunit/**
+      - .github/tools/semgrep/**
+      - .github/workflows/jvm.yml
+  push:
+    branches: [main]
+    paths:
+      - jvm/**
+      - .github/tools/archunit/**
+      - .github/tools/semgrep/**
+      - .github/workflows/jvm.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jvm-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: jvm / e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: .github/tools/semgrep/requirements.txt
+      - name: Install ipso, ArchUnit jars, and Semgrep
+        run: |
+          set -euo pipefail
+          bin="${RUNNER_TEMP}/bin"
+          jars="${RUNNER_TEMP}/archunit-jars"
+          mkdir -p "$bin" "$jars"
+          tmp="$(mktemp -d)"
+          curl -fsSL -o "${tmp}/ipso.tar.gz" https://github.com/ipsofacto-io/ipso/releases/download/v0.6.0/ipso_0.6.0_linux_amd64.tar.gz
+          echo "21b840d09c348d624b8625d44e77c23d7b2f4f3bf57e1370f388000580a8e533  ${tmp}/ipso.tar.gz" | sha256sum -c -
+          tar -xzf "${tmp}/ipso.tar.gz" -C "$tmp"
+          install -m 0755 "${tmp}/ipso" "${bin}/ipso"
+
+          while read -r name sum url; do
+            case "$name" in
+              "" | \#*) continue ;;
+            esac
+            curl -fsSL -o "${jars}/${name}" "$url"
+            echo "${sum}  ${jars}/${name}" | sha256sum -c -
+          done < .github/tools/archunit/jars.lock
+
+          python -m venv "${RUNNER_TEMP}/semgrep"
+          "${RUNNER_TEMP}/semgrep/bin/pip" install --require-hashes --no-deps -r .github/tools/semgrep/requirements.txt
+
+          {
+            echo "$bin"
+            echo "${RUNNER_TEMP}/semgrep/bin"
+          } >> "$GITHUB_PATH"
+          echo "ARCHUNIT_JARS=${jars}" >> "$GITHUB_ENV"
+      - name: Run JVM canonical example checks
+        run: bash jvm/e2e.sh

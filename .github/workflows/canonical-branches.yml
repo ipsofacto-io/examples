@@ -1,0 +1,205 @@
+name: canonical-branches
+
+on:
+  push:
+    branches:
+      - "example/*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: canonical-branches-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  typescript:
+    name: canonical / typescript
+    if: github.ref_name == 'example/typescript-pass' || github.ref_name == 'example/typescript-fail'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: |
+            .github/tools/depcruise/package-lock.json
+            .github/tools/eslint/package-lock.json
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: .github/tools/semgrep/requirements.txt
+      - name: Install ipso and pinned tools
+        run: |
+          set -euo pipefail
+          bin="${RUNNER_TEMP}/bin"
+          mkdir -p "$bin"
+          tmp="$(mktemp -d)"
+          curl -fsSL -o "${tmp}/ipso.tar.gz" https://github.com/ipsofacto-io/ipso/releases/download/v0.6.0/ipso_0.6.0_linux_amd64.tar.gz
+          echo "21b840d09c348d624b8625d44e77c23d7b2f4f3bf57e1370f388000580a8e533  ${tmp}/ipso.tar.gz" | sha256sum -c -
+          tar -xzf "${tmp}/ipso.tar.gz" -C "$tmp"
+          install -m 0755 "${tmp}/ipso" "${bin}/ipso"
+
+          mkdir -p "${RUNNER_TEMP}/depcruise-tool" "${RUNNER_TEMP}/eslint-tool"
+          cp .github/tools/depcruise/package.json .github/tools/depcruise/package-lock.json "${RUNNER_TEMP}/depcruise-tool/"
+          (cd "${RUNNER_TEMP}/depcruise-tool" && npm ci --ignore-scripts)
+          cp .github/tools/eslint/package.json .github/tools/eslint/package-lock.json "${RUNNER_TEMP}/eslint-tool/"
+          (cd "${RUNNER_TEMP}/eslint-tool" && npm ci --ignore-scripts)
+
+          python -m venv "${RUNNER_TEMP}/semgrep"
+          "${RUNNER_TEMP}/semgrep/bin/pip" install --require-hashes --no-deps -r .github/tools/semgrep/requirements.txt
+
+          {
+            echo "$bin"
+            echo "${RUNNER_TEMP}/depcruise-tool/node_modules/.bin"
+            echo "${RUNNER_TEMP}/eslint-tool/node_modules/.bin"
+            echo "${RUNNER_TEMP}/semgrep/bin"
+          } >> "$GITHUB_PATH"
+      - name: Evaluate TypeScript decisions
+        run: |
+          set -euo pipefail
+          cd typescript
+          ipso check
+          ipso compile
+          rc=0
+          ipso check depcruise services || rc=1
+          ipso check semgrep services || rc=1
+          ipso check eslint services || rc=1
+          exit "$rc"
+
+  jvm:
+    name: canonical / jvm
+    if: github.ref_name == 'example/jvm-pass' || github.ref_name == 'example/jvm-fail'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: .github/tools/semgrep/requirements.txt
+      - name: Install ipso, ArchUnit jars, and Semgrep
+        run: |
+          set -euo pipefail
+          bin="${RUNNER_TEMP}/bin"
+          jars="${RUNNER_TEMP}/archunit-jars"
+          mkdir -p "$bin" "$jars"
+          tmp="$(mktemp -d)"
+          curl -fsSL -o "${tmp}/ipso.tar.gz" https://github.com/ipsofacto-io/ipso/releases/download/v0.6.0/ipso_0.6.0_linux_amd64.tar.gz
+          echo "21b840d09c348d624b8625d44e77c23d7b2f4f3bf57e1370f388000580a8e533  ${tmp}/ipso.tar.gz" | sha256sum -c -
+          tar -xzf "${tmp}/ipso.tar.gz" -C "$tmp"
+          install -m 0755 "${tmp}/ipso" "${bin}/ipso"
+
+          while read -r name sum url; do
+            case "$name" in
+              "" | \#*) continue ;;
+            esac
+            curl -fsSL -o "${jars}/${name}" "$url"
+            echo "${sum}  ${jars}/${name}" | sha256sum -c -
+          done < .github/tools/archunit/jars.lock
+
+          python -m venv "${RUNNER_TEMP}/semgrep"
+          "${RUNNER_TEMP}/semgrep/bin/pip" install --require-hashes --no-deps -r .github/tools/semgrep/requirements.txt
+
+          {
+            echo "$bin"
+            echo "${RUNNER_TEMP}/semgrep/bin"
+          } >> "$GITHUB_PATH"
+          echo "ARCHUNIT_JARS=${jars}" >> "$GITHUB_ENV"
+      - name: Evaluate JVM decisions
+        run: |
+          set -euo pipefail
+          cd jvm
+          ipso check
+          ipso compile
+          rm -rf target/classes
+          mkdir -p target/classes
+          find src/main/java -name '*.java' -print0 | xargs -0 javac --release 17 -d target/classes
+          rc=0
+          ipso check archunit target/classes --jars "$ARCHUNIT_JARS" || rc=1
+          ipso check semgrep src || rc=1
+          exit "$rc"
+
+  terraform:
+    name: canonical / terraform
+    if: github.ref_name == 'example/terraform-pass' || github.ref_name == 'example/terraform-fail'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install ipso
+        run: |
+          set -euo pipefail
+          bin="${RUNNER_TEMP}/bin"
+          mkdir -p "$bin"
+          tmp="$(mktemp -d)"
+          curl -fsSL -o "${tmp}/ipso.tar.gz" https://github.com/ipsofacto-io/ipso/releases/download/v0.6.0/ipso_0.6.0_linux_amd64.tar.gz
+          echo "21b840d09c348d624b8625d44e77c23d7b2f4f3bf57e1370f388000580a8e533  ${tmp}/ipso.tar.gz" | sha256sum -c -
+          tar -xzf "${tmp}/ipso.tar.gz" -C "$tmp"
+          install -m 0755 "${tmp}/ipso" "${bin}/ipso"
+          echo "$bin" >> "$GITHUB_PATH"
+      - name: Evaluate Terraform decisions
+        run: |
+          set -euo pipefail
+          cd terraform
+          ipso check
+          ipso compile
+          ipso check plan plans/current.json
+
+  kubernetes:
+    name: canonical / kubernetes
+    if: github.ref_name == 'example/kubernetes-pass' || github.ref_name == 'example/kubernetes-fail'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install ipso and pinned tools
+        run: |
+          set -euo pipefail
+          bin="${RUNNER_TEMP}/bin"
+          mkdir -p "$bin"
+          install_archive() {
+            local url="$1" sum="$2" inside="$3" tmp
+            tmp="$(mktemp -d)"
+            curl -fsSL -o "${tmp}/archive.tar.gz" "$url"
+            echo "${sum}  ${tmp}/archive.tar.gz" | sha256sum -c -
+            tar -xzf "${tmp}/archive.tar.gz" -C "$tmp"
+            install -m 0755 "${tmp}/${inside}" "${bin}/$(basename "$inside")"
+          }
+          install_archive https://github.com/ipsofacto-io/ipso/releases/download/v0.6.0/ipso_0.6.0_linux_amd64.tar.gz 21b840d09c348d624b8625d44e77c23d7b2f4f3bf57e1370f388000580a8e533 ipso
+          install_archive https://get.helm.sh/helm-v4.3.1-linux-amd64.tar.gz 0403a88ae20913d11b10a2467b50087721fea7581736da6b9d3992f5357fe54b linux-amd64/helm
+          install_archive https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv5.8.3/kustomize_v5.8.3_linux_amd64.tar.gz cb9e31198d3f63b44848bd0afc4c8efc56e6cfef9c93a4a39a211940e6decd61 kustomize
+          install_archive https://github.com/kyverno/kyverno/releases/download/v1.19.2/kyverno-cli_v1.19.2_linux_x86_64.tar.gz 357eaf1df8bc24ddd5a73979fadeaae6a032e8710f11af264229756e4956bf4a kyverno
+          install_archive https://github.com/open-policy-agent/gatekeeper/releases/download/v3.23.1/gator-v3.23.1-linux-amd64.tar.gz c268d7b809c9fe59a110ab0bf7c296ab00b0b6c894c209cd15e94194590291bb gator
+          echo "$bin" >> "$GITHUB_PATH"
+      - name: Render and evaluate Kubernetes decisions
+        run: |
+          set -euo pipefail
+          cd kubernetes
+          trap 'rm -rf rendered' EXIT
+          ipso check
+          ipso compile
+          ipso render helm helm/api --out rendered/helm
+          ipso render kustomize kustomize/overlays/prod --out rendered/kustomize
+          rc=0
+          ipso check kyverno rendered/helm || rc=1
+          ipso check gatekeeper rendered/helm || rc=1
+          ipso check kyverno rendered/kustomize || rc=1
+          ipso check gatekeeper rendered/kustomize || rc=1
+          exit "$rc"

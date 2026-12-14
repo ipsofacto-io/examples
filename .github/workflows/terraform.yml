@@ -1,0 +1,42 @@
+name: terraform
+
+on:
+  pull_request:
+    paths:
+      - terraform/**
+      - .github/workflows/terraform.yml
+  push:
+    branches: [main]
+    paths:
+      - terraform/**
+      - .github/workflows/terraform.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: terraform-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: terraform / e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install ipso
+        run: |
+          set -euo pipefail
+          bin="${RUNNER_TEMP}/bin"
+          mkdir -p "$bin"
+          tmp="$(mktemp -d)"
+          curl -fsSL -o "${tmp}/ipso.tar.gz" https://github.com/ipsofacto-io/ipso/releases/download/v0.6.0/ipso_0.6.0_linux_amd64.tar.gz
+          echo "21b840d09c348d624b8625d44e77c23d7b2f4f3bf57e1370f388000580a8e533  ${tmp}/ipso.tar.gz" | sha256sum -c -
+          tar -xzf "${tmp}/ipso.tar.gz" -C "$tmp"
+          install -m 0755 "${tmp}/ipso" "${bin}/ipso"
+          echo "$bin" >> "$GITHUB_PATH"
+      - name: Run Terraform canonical example checks
+        run: bash terraform/e2e.sh

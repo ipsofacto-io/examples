@@ -34,3 +34,7 @@ __pycache__/
 *.tfstate.*
 *.tfvars
 *.tfvars.json
+
+# ipso build outputs
+.ipso/build/
+kubernetes/rendered/
