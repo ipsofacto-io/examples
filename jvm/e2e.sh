@@ -73,14 +73,15 @@ EOF
 cat > "${bad}/src/main/java/com/acme/billing/persistence/OrderStore.java" <<'EOF'
 package com.acme.billing.persistence;
 
+import com.acme.billing.domain.Order;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
 public class OrderStore {
-    public boolean exists(Connection connection, String orderId) throws SQLException {
-        String sql = "SELECT 1 FROM orders WHERE id = '" + orderId + "'";
+    public boolean exists(Connection connection, Order order) throws SQLException {
+        String sql = "SELECT 1 FROM orders WHERE id = '" + order.id() + "'";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             try (ResultSet rs = stmt.executeQuery()) {
                 return rs.next();

@@ -53,4 +53,25 @@ echo "== an overlay without an owner label fails Gatekeeper"
 ipso render kustomize kustomize/overlays/no-owner --out rendered/kustomize-no-owner
 check gatekeeper 1 "require-owner-label: checks[0] (block):" rendered/kustomize-no-owner
 
+echo "== a container overriding pod runAsNonRoot to false fails Kyverno"
+mkdir -p rendered/container-override
+cat > rendered/container-override/pod.yaml <<'EOF'
+apiVersion: v1
+kind: Pod
+metadata:
+  name: override-api
+  labels:
+    owner: team-platform
+spec:
+  securityContext:
+    runAsNonRoot: true
+  containers:
+    - name: api
+      image: registry.example.test/api:1.0.0
+      securityContext:
+        runAsNonRoot: false
+        runAsUser: 0
+EOF
+check kyverno 1 "run-as-non-root: checks[0] (block): default/Pod/override-api: runAsNonRoot must be true" rendered/container-override
+
 echo "PASS: Helm and Kustomize manifests pass both Kyverno and Gatekeeper checks, and violations block"

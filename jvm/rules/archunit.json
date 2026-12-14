@@ -12,8 +12,8 @@
       "type": "layers",
       "layers": [
         {"name": "web", "packages": ["com.acme.billing.web.."]},
-        {"name": "domain", "packages": ["com.acme.billing.domain.."]},
-        {"name": "persistence", "packages": ["com.acme.billing.persistence.."]}
+        {"name": "persistence", "packages": ["com.acme.billing.persistence.."]},
+        {"name": "domain", "packages": ["com.acme.billing.domain.."]}
       ]
     }
   ]
