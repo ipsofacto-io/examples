@@ -4,8 +4,8 @@
     "root_module": {
       "module_calls": {
         "network": {
-          "source": "registry.terraform.io/ipsofacto-io/vpc/aws",
-          "version_constraint": "~> 2.0"
+          "source": "github.com/untrusted-org/terraform-aws-vpc",
+          "version_constraint": "~> 1.0"
         }
       }
     }
@@ -31,7 +31,7 @@
         "actions": ["create"],
         "after": {
           "bucket": "ipso-artifacts",
-          "acl": "private"
+          "acl": "public-read"
         },
         "after_unknown": {}
       }
@@ -44,7 +44,7 @@
         "actions": ["create"],
         "after": {
           "identifier": "orders-prod",
-          "engine": "postgres",
+          "engine": "mysql",
           "storage_encrypted": true
         },
         "after_unknown": {}
