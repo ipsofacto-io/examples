@@ -2,28 +2,50 @@
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/ipsofacto-io/examples/badge)](https://scorecard.dev/viewer/?uri=github.com/ipsofacto-io/examples)
 
-Working sample projects showing [ipso](https://github.com/ipsofacto-io/ipso) engineering decisions enforced across Terraform, Atlantis, Kubernetes, multi-cloud IaC tools, and CI platforms.
+Working sample projects showing [ipso](https://github.com/ipsofacto-io/ipso) engineering decisions enforced across TypeScript, JVM, Terraform, Kubernetes, Atlantis, multi-cloud IaC tools, and CI platforms.
 
-Each example demonstrates a real decision (such as banning public storage buckets, enforcing encrypted volumes, or blocking root containers) wired up to deterministic checks.
+Each canonical stack holds ten accepted decisions across TypeScript, JVM, Terraform, and Kubernetes, paired with long-lived passing and failing branches verified in GitHub Actions.
 
-## Samples at a glance
+## Canonical decisions and pass/fail branches
+
+| Stack | Decisions | Engines | Pass branch | Fail branch | Location |
+| --- | --- | --- | --- | --- | --- |
+| TypeScript | Service import boundaries, no `eval`, no floating promises (3) | `depcruise`, `semgrep`, `eslint` | [`example/typescript-pass`](https://github.com/ipsofacto-io/examples/tree/example/typescript-pass) | [`example/typescript-fail`](https://github.com/ipsofacto-io/examples/tree/example/typescript-fail) | [`typescript/`](typescript/) |
+| JVM | Domain free of adapters, parameterized SQL queries (2) | `archunit`, `semgrep` | [`example/jvm-pass`](https://github.com/ipsofacto-io/examples/tree/example/jvm-pass) | [`example/jvm-fail`](https://github.com/ipsofacto-io/examples/tree/example/jvm-fail) | [`jvm/`](jvm/) |
+| Terraform | No public S3 ACL, PostgreSQL only, approved Terraform modules (3) | `opa` (`terraform-plan`) | [`example/terraform-pass`](https://github.com/ipsofacto-io/examples/tree/example/terraform-pass) | [`example/terraform-fail`](https://github.com/ipsofacto-io/examples/tree/example/terraform-fail) | [`terraform/`](terraform/) |
+| Kubernetes | Pods run as non-root, workloads carry an `owner` label (2) | `kyverno`, `opa` (`gatekeeper`) | [`example/kubernetes-pass`](https://github.com/ipsofacto-io/examples/tree/example/kubernetes-pass) | [`example/kubernetes-fail`](https://github.com/ipsofacto-io/examples/tree/example/kubernetes-fail) | [`kubernetes/`](kubernetes/) |
+
+## Integration samples at a glance
 
 | Sample | What it demonstrates | Verification status | Location |
 | --- | --- | --- | --- |
 | GitHub Actions + Terraform | `ipso check plan` via [`ipso-action`](https://github.com/ipsofacto-io/ipso-action) with SARIF and evidence upload | Runs in CI on every pull request (`ipso` v0.4.0) | [`.github/workflows/ipso.yml`](.github/workflows/ipso.yml) |
 | Atlantis | Server-side Atlantis workflow that blocks `atlantis apply` on failing plans | End-to-end `atlantis / e2e` job against throwaway Gitea | [`atlantis/`](atlantis/) |
-| Kubernetes | Offline Helm and Kustomize rendering with `ipso render` + `ipso check kyverno` | End-to-end `kubernetes / e2e` job with pinned tools | [`kubernetes/`](kubernetes/) |
 | Pulumi, CloudFormation, CDK, Bicep | Passing and failing samples for each IaC adapter family | End-to-end `adapters / e2e` job with real tools (no cloud account) | [`adapters/`](adapters/) |
 | Spacelift, env0, Scalr | Pre-apply platform hooks running `ipso check plan` | Hook commands tested in CI (`platforms / hooks`); Scalr verified live, Spacelift and env0 not yet run on vendor platforms | [`platforms/`](platforms/) |
-| Azure Pipelines | Copy-pasteable pipeline using `IpsoCheck@1` | Exit code and artifacts verified by `ci / azure-pipelines` in [`ipso`](https://github.com/ipsofacto-io/ipso); not yet run on Azure DevOps | [`azure/azure-pipelines.yml`](azure/azure-pipelines.yml) |
-| GitLab CI | Copy-pasteable pipeline using the ipso CI/CD Catalog component | Exit code and artifacts verified by `ci / gitlab` in [`ipso`](https://github.com/ipsofacto-io/ipso); not yet run on GitLab | [`.gitlab-ci.yml`](.gitlab-ci.yml) |
+| Azure Pipelines | Copy-pasteable pipeline using `IpsoCheck@1` | Exit code and artifacts verified by `ci / azure-pipelines` in [`ipso`](https://github.com/ipsofacto-io/ipso); not yet run on Azure DevOps | [`azure/`](azure/) |
+| GitLab CI | Copy-pasteable pipeline using the ipso CI/CD Catalog component | Exit code and artifacts verified by `ci / gitlab` in [`ipso`](https://github.com/ipsofacto-io/ipso); not yet run on GitLab | [`gitlab/`](gitlab/) |
 
-## Terraform plan check (GitHub Actions)
+## TypeScript
 
-[`.github/workflows/ipso.yml`](.github/workflows/ipso.yml) runs `ipso check plan` against [`terraform/plan.json`](terraform/plan.json) on every pull request, uploads a SARIF file to GitHub Code Scanning, and retains the verdict report as a workflow artifact.
+[`typescript/`](typescript/) enforces service import boundaries with `depcruise`, bans `eval` and `new Function` with `semgrep`, and catches unawaited Promises with type-aware `eslint`. The `typescript / e2e` CI job runs the pinned tools whenever `typescript/` changes.
 
-- [`docs/decisions/0001-no-public-bucket-acl.md`](docs/decisions/0001-no-public-bucket-acl.md) is a **blocking** decision that the plan satisfies, keeping the job green.
-- [`docs/decisions/0002-encrypted-ebs-volumes.md`](docs/decisions/0002-encrypted-ebs-volumes.md) is a **warning** decision that the plan intentionally breaks so you can see the alert in this repository's Security tab.
+## JVM
+
+[`jvm/`](jvm/) compiles a Java 17 billing service and enforces domain-to-adapter isolation with `archunit` and parameterized JDBC queries with `semgrep`. The `jvm / e2e` CI job runs the pinned tools whenever `jvm/` changes.
+
+## Terraform
+
+[`terraform/`](terraform/) enforces three blocking decisions (`no-public-s3-acl`, `postgres-only`, and `approved-terraform-modules`) against Terraform plan JSON fixtures using built-in templates and a custom Rego policy. The `terraform / e2e` CI job runs whenever `terraform/` changes.
+
+At the repository root, [`.github/workflows/ipso.yml`](.github/workflows/ipso.yml) also runs `ipso check plan` via `ipso-action` against [`terraform/plan.json`](terraform/plan.json) on every pull request, uploading SARIF to GitHub Code Scanning and retaining the verdict report as an artifact:
+
+- [`docs/decisions/0001-no-public-bucket-acl.md`](docs/decisions/0001-no-public-bucket-acl.md) is a **blocking** decision that the root plan satisfies.
+- [`docs/decisions/0002-encrypted-ebs-volumes.md`](docs/decisions/0002-encrypted-ebs-volumes.md) is a **warning** decision that the root plan intentionally breaks so you can see the alert in this repository's Security tab.
+
+## Kubernetes (Helm and Kustomize)
+
+[`kubernetes/`](kubernetes/) renders a Helm chart and Kustomize overlays offline with `ipso render`, then evaluates the rendered manifests with `ipso check kyverno` (non-root pods) and `ipso check gatekeeper` (required `owner` label). The `kubernetes / e2e` CI job runs the pinned tools whenever `kubernetes/` changes.
 
 ## Atlantis
 
@@ -33,10 +55,6 @@ Each example demonstrates a real decision (such as banning public storage bucket
 - A plan with only a **warning** applies normally.
 
 The `atlantis / e2e` CI job proves both paths whenever `atlantis/` changes.
-
-## Kubernetes (Helm and Kustomize)
-
-[`kubernetes/`](kubernetes/) renders a Helm chart and a Kustomize overlay offline with `ipso render`, then evaluates the rendered manifests with `ipso check kyverno`. The `kubernetes / e2e` CI job runs the pinned tools whenever `kubernetes/` changes.
 
 ## Pulumi, CloudFormation, CDK, and Bicep
 
@@ -51,7 +69,7 @@ The `atlantis / e2e` CI job proves both paths whenever `atlantis/` changes.
 
 ## Azure Pipelines
 
-[`azure/azure-pipelines.yml`](azure/azure-pipelines.yml) is a starter pipeline to copy once the ipso Azure DevOps extension is installed.
+[`azure/`](azure/) contains [`azure/azure-pipelines.yml`](azure/azure-pipelines.yml), a starter pipeline to copy once the ipso Azure DevOps extension is installed.
 
 - `IpsoCheck@1` evaluates [`azure/plans/public.json`](azure/plans/public.json), which intentionally violates [`docs/decisions/0001-no-public-bucket-acl.md`](docs/decisions/0001-no-public-bucket-acl.md) and fails the job.
 - `PublishPipelineArtifact@1` still uploads the SARIF file and verdict report for inspection.
@@ -59,7 +77,7 @@ The `atlantis / e2e` CI job proves both paths whenever `atlantis/` changes.
 
 ## GitLab CI
 
-[`.gitlab-ci.yml`](.gitlab-ci.yml) is a starter pipeline to copy once the ipso component is published to the GitLab CI/CD Catalog.
+[`gitlab/`](gitlab/) pairs [`.gitlab-ci.yml`](.gitlab-ci.yml) with [`gitlab/plans/public.json`](gitlab/plans/public.json) as a starter pipeline to copy once the ipso component is published to the GitLab CI/CD Catalog.
 
 - The included component runs `ipso check plan` on [`gitlab/plans/public.json`](gitlab/plans/public.json), which intentionally violates [`docs/decisions/0001-no-public-bucket-acl.md`](docs/decisions/0001-no-public-bucket-acl.md) and fails the job.
 - Even on failure, the job publishes the SARIF file, the verdict report, and a GitLab Code Quality report.

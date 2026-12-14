@@ -15,5 +15,30 @@ spec:
         resources:
           - pods
   validations:
-    - expression: has(object.spec.securityContext) && has(object.spec.securityContext.runAsNonRoot) && object.spec.securityContext.runAsNonRoot == true
+    - expression: >-
+        (!has(object.spec.securityContext) || !has(object.spec.securityContext.runAsUser) || object.spec.securityContext.runAsUser != 0) &&
+        object.spec.containers.all(c,
+          (!has(c.securityContext) || !has(c.securityContext.runAsUser) || c.securityContext.runAsUser != 0) &&
+          (
+            (has(c.securityContext) && has(c.securityContext.runAsNonRoot) && c.securityContext.runAsNonRoot == true) ||
+            (has(object.spec.securityContext) && has(object.spec.securityContext.runAsNonRoot) && object.spec.securityContext.runAsNonRoot == true &&
+              (!has(c.securityContext) || !has(c.securityContext.runAsNonRoot)))
+          )
+        ) &&
+        (!has(object.spec.initContainers) || object.spec.initContainers.all(c,
+          (!has(c.securityContext) || !has(c.securityContext.runAsUser) || c.securityContext.runAsUser != 0) &&
+          (
+            (has(c.securityContext) && has(c.securityContext.runAsNonRoot) && c.securityContext.runAsNonRoot == true) ||
+            (has(object.spec.securityContext) && has(object.spec.securityContext.runAsNonRoot) && object.spec.securityContext.runAsNonRoot == true &&
+              (!has(c.securityContext) || !has(c.securityContext.runAsNonRoot)))
+          )
+        )) &&
+        (!has(object.spec.ephemeralContainers) || object.spec.ephemeralContainers.all(c,
+          (!has(c.securityContext) || !has(c.securityContext.runAsUser) || c.securityContext.runAsUser != 0) &&
+          (
+            (has(c.securityContext) && has(c.securityContext.runAsNonRoot) && c.securityContext.runAsNonRoot == true) ||
+            (has(object.spec.securityContext) && has(object.spec.securityContext.runAsNonRoot) && object.spec.securityContext.runAsNonRoot == true &&
+              (!has(c.securityContext) || !has(c.securityContext.runAsNonRoot)))
+          )
+        ))
       message: runAsNonRoot must be true
