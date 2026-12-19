@@ -93,6 +93,10 @@ Copyright 2026 Luca Bertelli.
 
 The ipso name and logo are not licensed under this repository's license. The [trademark and conformance policy](https://github.com/ipsofacto-io/.github/blob/main/TRADEMARKS.md) says how to use them and when software may be called EDR conformant.
 
+## Docs deploy
+
+After every check started on a `main` commit has passed, `.github/workflows/docs-dispatch.yml` starts the docs deploy on `ipsofacto-io/ipso` and passes that commit. The deploy checks this repository out at the vetted commit and publishes only if the docs checks pass. The `docs-dispatch` environment accepts deployments from `main` only and holds `IPSO_DOCS_DISPATCH_TOKEN`, a fine-grained token that can start Actions on `ipsofacto-io/ipso` and cannot write repository contents.
+
 ## Contributing
 
 Follow the contributor guidelines in [ipsofacto-io/.github](https://github.com/ipsofacto-io/.github/blob/main/CONTRIBUTING.md). All commits require a `Signed-off-by` trailer (`git commit -s`).
