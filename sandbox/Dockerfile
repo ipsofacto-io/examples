@@ -3,7 +3,7 @@
 FROM debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c AS core-k8s
 ARG TARGETARCH
 RUN apt-get update \
- && apt-get install -y --no-install-recommends bash ca-certificates curl git jq openssl python3 tar gzip \
+ && apt-get install -y --no-install-recommends bash ca-certificates curl git jq openssl passwd python3 tar gzip \
  && rm -rf /var/lib/apt/lists/*
 COPY sandbox/install-ipso.sh sandbox/install-k8s.sh /tmp/
 RUN bash /tmp/install-ipso.sh && bash /tmp/install-k8s.sh && rm /tmp/install-ipso.sh /tmp/install-k8s.sh
@@ -18,12 +18,15 @@ COPY sandbox/smoke/core.sh /opt/ipso-sandbox/smoke.sh
 COPY sandbox/entrypoint.sh /usr/local/bin/ipso-sandbox
 RUN chmod 0755 /usr/local/bin/ipso-sandbox /opt/ipso-sandbox/smoke.sh
 WORKDIR /work
+RUN useradd --create-home --uid 1000 --shell /bin/bash sandbox \
+ && chown -R sandbox:sandbox /work
+USER sandbox
 ENTRYPOINT ["ipso-sandbox"]
 
 FROM node:26-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214 AS typescript
 ARG TARGETARCH
 RUN apt-get update \
- && apt-get install -y --no-install-recommends bash ca-certificates curl git jq openssl python3 python3-pip python3-venv tar gzip \
+ && apt-get install -y --no-install-recommends bash ca-certificates curl git jq openssl passwd python3 python3-pip python3-venv tar gzip \
  && rm -rf /var/lib/apt/lists/*
 COPY sandbox/install-ipso.sh sandbox/install-semgrep.sh sandbox/install-node-tools.sh /tmp/
 COPY .github/tools/semgrep/requirements.txt /tmp/semgrep-requirements.txt
@@ -38,12 +41,15 @@ COPY sandbox/smoke/typescript.sh /opt/ipso-sandbox/smoke.sh
 COPY sandbox/entrypoint.sh /usr/local/bin/ipso-sandbox
 RUN chmod 0755 /usr/local/bin/ipso-sandbox /opt/ipso-sandbox/smoke.sh
 WORKDIR /work/typescript
+RUN useradd --create-home --uid 1000 --shell /bin/bash sandbox \
+ && chown -R sandbox:sandbox /work
+USER sandbox
 ENTRYPOINT ["ipso-sandbox"]
 
 FROM eclipse-temurin:21-jdk-noble@sha256:94b1944cddd1829ecf6adec6f7b0dd9eb8727320d91309cf053ee9429baf5630 AS jvm
 ARG TARGETARCH
 RUN apt-get update \
- && apt-get install -y --no-install-recommends bash ca-certificates curl git jq openssl python3 python3-pip python3-venv tar gzip \
+ && apt-get install -y --no-install-recommends bash ca-certificates curl git jq openssl passwd python3 python3-pip python3-venv tar gzip \
  && rm -rf /var/lib/apt/lists/*
 COPY sandbox/install-ipso.sh sandbox/install-semgrep.sh sandbox/install-archunit.sh /tmp/
 COPY .github/tools/semgrep/requirements.txt /tmp/semgrep-requirements.txt
@@ -58,12 +64,15 @@ COPY sandbox/smoke/jvm.sh /opt/ipso-sandbox/smoke.sh
 COPY sandbox/entrypoint.sh /usr/local/bin/ipso-sandbox
 RUN chmod 0755 /usr/local/bin/ipso-sandbox /opt/ipso-sandbox/smoke.sh
 WORKDIR /work/jvm
+RUN useradd --create-home --uid 1000 --shell /bin/bash sandbox \
+ && chown -R sandbox:sandbox /work
+USER sandbox
 ENTRYPOINT ["ipso-sandbox"]
 
 FROM python:3.13-slim-bookworm@sha256:e7eb637a371cde6969075753238611dfda78dc9eeea4b5790708ebf4f1addee7 AS python
 ARG TARGETARCH
 RUN apt-get update \
- && apt-get install -y --no-install-recommends bash ca-certificates curl git jq openssl python3-venv tar gzip \
+ && apt-get install -y --no-install-recommends bash ca-certificates curl git jq openssl passwd python3-venv tar gzip \
  && rm -rf /var/lib/apt/lists/*
 COPY sandbox/install-ipso.sh sandbox/install-semgrep.sh sandbox/install-python-tools.sh /tmp/
 COPY .github/tools/semgrep/requirements.txt /tmp/semgrep-requirements.txt
@@ -77,12 +86,15 @@ COPY sandbox/smoke/python.sh /opt/ipso-sandbox/smoke.sh
 COPY sandbox/entrypoint.sh /usr/local/bin/ipso-sandbox
 RUN chmod 0755 /usr/local/bin/ipso-sandbox /opt/ipso-sandbox/smoke.sh
 WORKDIR /work/python
+RUN useradd --create-home --uid 1000 --shell /bin/bash sandbox \
+ && chown -R sandbox:sandbox /work
+USER sandbox
 ENTRYPOINT ["ipso-sandbox"]
 
 FROM node:26-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214 AS iac-adapters
 ARG TARGETARCH
 RUN apt-get update \
- && apt-get install -y --no-install-recommends bash ca-certificates curl git jq openssl tar gzip libicu72 \
+ && apt-get install -y --no-install-recommends bash ca-certificates curl git jq openssl passwd tar gzip libicu72 \
  && rm -rf /var/lib/apt/lists/*
 COPY sandbox/install-ipso.sh sandbox/install-iac.sh /tmp/
 RUN bash /tmp/install-ipso.sh && bash /tmp/install-iac.sh && rm /tmp/install-ipso.sh /tmp/install-iac.sh
@@ -93,4 +105,7 @@ COPY sandbox/smoke/iac.sh /opt/ipso-sandbox/smoke.sh
 COPY sandbox/entrypoint.sh /usr/local/bin/ipso-sandbox
 RUN chmod 0755 /usr/local/bin/ipso-sandbox /opt/ipso-sandbox/smoke.sh
 WORKDIR /work/adapters
+RUN useradd --create-home --uid 1000 --shell /bin/bash sandbox \
+ && chown -R sandbox:sandbox /work
+USER sandbox
 ENTRYPOINT ["ipso-sandbox"]

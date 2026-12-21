@@ -48,14 +48,12 @@ jobs:
           echo "bd3fb22623e34072effd8b9cbb97ff722a922c97cacb9bfaec965720ed852633  ${tmp}/ipso.tar.gz" | sha256sum -c -
           tar -xzf "${tmp}/ipso.tar.gz" -C "$tmp"
           install -m 0755 "${tmp}/ipso" "${bin}/ipso"
-          python -m venv "${RUNNER_TEMP}/importlinter"
-          "${RUNNER_TEMP}/importlinter/bin/pip" install --require-hashes --no-deps -r .github/tools/importlinter/requirements.txt
+          # import-linter stays on the setup-python interpreter. ipso calls `python`, and a second
+          # venv bin earlier on PATH would hide that interpreter.
+          python -m pip install --require-hashes --no-deps -r .github/tools/importlinter/requirements.txt
           python -m venv "${RUNNER_TEMP}/semgrep"
           "${RUNNER_TEMP}/semgrep/bin/pip" install --require-hashes --no-deps -r .github/tools/semgrep/requirements.txt
-          {
-            echo "$bin"
-            echo "${RUNNER_TEMP}/importlinter/bin"
-            echo "${RUNNER_TEMP}/semgrep/bin"
-          } >> "$GITHUB_PATH"
+          ln -s "${RUNNER_TEMP}/semgrep/bin/semgrep" "${bin}/semgrep"
+          echo "$bin" >> "$GITHUB_PATH"
       - name: Run Python canonical example checks
         run: bash python/e2e.sh
