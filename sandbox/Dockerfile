@@ -42,7 +42,7 @@ COPY sandbox/entrypoint.sh /usr/local/bin/ipso-sandbox
 RUN chmod 0755 /usr/local/bin/ipso-sandbox /opt/ipso-sandbox/smoke.sh
 WORKDIR /work/typescript
 RUN if ! id -u 1000 >/dev/null 2>&1; then useradd --create-home --uid 1000 --shell /bin/bash sandbox; fi \
- && chown -R 1000:1000 /work
+ && chown -R 1000:1000 /work /opt/eslint
 USER 1000
 ENTRYPOINT ["ipso-sandbox"]
 
