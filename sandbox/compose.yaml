@@ -1,0 +1,57 @@
+# Local sandbox images. Build from the examples repository root:
+#   docker compose -f sandbox/compose.yaml --profile core run --rm core
+services:
+  core:
+    profiles: [core]
+    build:
+      context: ..
+      dockerfile: sandbox/Dockerfile
+      target: core-k8s
+    image: ipso-sandbox-core
+    stdin_open: true
+    tty: true
+    working_dir: /work
+
+  typescript:
+    profiles: [typescript]
+    build:
+      context: ..
+      dockerfile: sandbox/Dockerfile
+      target: typescript
+    image: ipso-sandbox-typescript
+    stdin_open: true
+    tty: true
+    working_dir: /work/typescript
+
+  jvm:
+    profiles: [jvm]
+    build:
+      context: ..
+      dockerfile: sandbox/Dockerfile
+      target: jvm
+    image: ipso-sandbox-jvm
+    stdin_open: true
+    tty: true
+    working_dir: /work/jvm
+
+  python:
+    profiles: [python]
+    build:
+      context: ..
+      dockerfile: sandbox/Dockerfile
+      target: python
+    image: ipso-sandbox-python
+    stdin_open: true
+    tty: true
+    working_dir: /work/python
+
+  iac:
+    profiles: [iac]
+    build:
+      context: ..
+      dockerfile: sandbox/Dockerfile
+      target: iac-adapters
+    image: ipso-sandbox-iac
+    stdin_open: true
+    tty: true
+    working_dir: /work/adapters

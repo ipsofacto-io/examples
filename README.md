@@ -2,7 +2,9 @@
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/ipsofacto-io/examples/badge)](https://scorecard.dev/viewer/?uri=github.com/ipsofacto-io/examples)
 
-Working sample projects showing [ipso](https://github.com/ipsofacto-io/ipso) engineering decisions enforced across TypeScript, JVM, Terraform, Kubernetes, Atlantis, multi-cloud IaC tools, and CI platforms.
+Working sample projects showing [ipso](https://github.com/ipsofacto-io/ipso) engineering decisions enforced across TypeScript, JVM, Python, Terraform, Kubernetes, agent hooks, supply-chain evidence, Atlantis, multi-cloud IaC tools, and CI platforms.
+
+Try the CLI in the browser at [play.ipsoplatform.io](https://play.ipsoplatform.io) once that host is published. For native speed, including Kubernetes, language engines, the control plane, and Atlantis, start a local sandbox from [`sandbox/`](sandbox/).
 
 Each canonical stack holds ten accepted decisions across TypeScript, JVM, Terraform, and Kubernetes, paired with long-lived passing and failing branches verified in GitHub Actions.
 
@@ -14,6 +16,7 @@ Each canonical stack holds ten accepted decisions across TypeScript, JVM, Terraf
 | JVM | Domain free of adapters, parameterized SQL queries (2) | `archunit`, `semgrep` | [`example/jvm-pass`](https://github.com/ipsofacto-io/examples/tree/example/jvm-pass) | [`example/jvm-fail`](https://github.com/ipsofacto-io/examples/tree/example/jvm-fail) | [`jvm/`](jvm/) |
 | Terraform | No public S3 ACL, PostgreSQL only, approved Terraform modules (3) | `opa` (`terraform-plan`) | [`example/terraform-pass`](https://github.com/ipsofacto-io/examples/tree/example/terraform-pass) | [`example/terraform-fail`](https://github.com/ipsofacto-io/examples/tree/example/terraform-fail) | [`terraform/`](terraform/) |
 | Kubernetes | Pods run as non-root, workloads carry an `owner` label (2) | `kyverno`, `opa` (`gatekeeper`) | [`example/kubernetes-pass`](https://github.com/ipsofacto-io/examples/tree/example/kubernetes-pass) | [`example/kubernetes-fail`](https://github.com/ipsofacto-io/examples/tree/example/kubernetes-fail) | [`kubernetes/`](kubernetes/) |
+| Python | Shop import boundaries, no `pickle` (2) | `importlinter`, `semgrep` | not branched yet | not branched yet | [`python/`](python/) |
 
 ## Integration samples at a glance
 
@@ -22,6 +25,8 @@ Each canonical stack holds ten accepted decisions across TypeScript, JVM, Terraf
 | GitHub Actions + Terraform | `ipso check plan` via [`ipso-action`](https://github.com/ipsofacto-io/ipso-action) with SARIF and evidence upload | Runs in CI on every pull request (`ipso` v0.4.0) | [`.github/workflows/ipso.yml`](.github/workflows/ipso.yml) |
 | Atlantis | Server-side Atlantis workflow that blocks `atlantis apply` on failing plans | End-to-end `atlantis / e2e` job against throwaway Gitea | [`atlantis/`](atlantis/) |
 | Pulumi, CloudFormation, CDK, Bicep | Passing and failing samples for each IaC adapter family | End-to-end `adapters / e2e` job with real tools (no cloud account) | [`adapters/`](adapters/) |
+| Agent hooks and MCP | Offline `ipso hook` events and a stdio `ipso mcp` client | End-to-end `agents / e2e` job | [`agents/`](agents/) |
+| Baselines, bundles, and evidence | Baseline, signed bundle, and local CI or scanner evidence | End-to-end `supply-chain / e2e` job | [`supply-chain/`](supply-chain/) |
 | Spacelift, env0, Scalr | Pre-apply platform hooks running `ipso check plan` | Hook commands tested in CI (`platforms / hooks`); Scalr verified live, Spacelift and env0 not yet run on vendor platforms | [`platforms/`](platforms/) |
 | Azure Pipelines | Copy-pasteable pipeline using `IpsoCheck@1` | Exit code and artifacts verified by `ci / azure-pipelines` in [`ipso`](https://github.com/ipsofacto-io/ipso); not yet run on Azure DevOps | [`azure/`](azure/) |
 | GitLab CI | Copy-pasteable pipeline using the ipso CI/CD Catalog component | Exit code and artifacts verified by `ci / gitlab` in [`ipso`](https://github.com/ipsofacto-io/ipso); not yet run on GitLab | [`gitlab/`](gitlab/) |
@@ -42,6 +47,18 @@ At the repository root, [`.github/workflows/ipso.yml`](.github/workflows/ipso.ym
 
 - [`docs/decisions/0001-no-public-bucket-acl.md`](docs/decisions/0001-no-public-bucket-acl.md) is a **blocking** decision that the root plan satisfies.
 - [`docs/decisions/0002-encrypted-ebs-volumes.md`](docs/decisions/0002-encrypted-ebs-volumes.md) is a **warning** decision that the root plan intentionally breaks so you can see the alert in this repository's Security tab.
+
+## Python
+
+[`python/`](python/) enforces shop import boundaries with `import-linter` and bans `pickle` with `semgrep`. The `python / e2e` CI job runs the pinned tools whenever `python/` changes.
+
+## Agent hooks and MCP
+
+[`agents/`](agents/) compiles an `agent-edit` decision, feeds documented hook events to `ipso hook`, and drives `ipso mcp` over stdio. The `agents / e2e` CI job runs whenever `agents/` changes.
+
+## Baselines, bundles, and evidence
+
+[`supply-chain/`](supply-chain/) creates a baseline from a failing plan, packs and signs a bundle with a throwaway P-256 key, and evaluates local CI, Checkov, Snyk, Wiz, SonarQube, and Dependabot evidence. The `supply-chain / e2e` CI job runs whenever `supply-chain/` changes.
 
 ## Kubernetes (Helm and Kustomize)
 
@@ -82,6 +99,10 @@ The `atlantis / e2e` CI job proves both paths whenever `atlantis/` changes.
 - The included component runs `ipso check plan` on [`gitlab/plans/public.json`](gitlab/plans/public.json), which intentionally violates [`docs/decisions/0001-no-public-bucket-acl.md`](docs/decisions/0001-no-public-bucket-acl.md) and fails the job.
 - Even on failure, the job publishes the SARIF file, the verdict report, and a GitLab Code Quality report.
 - Catalog publishing is manual; this pipeline has not been run on GitLab yet, though its exit code and output files are verified by `ci / gitlab` in [`ipsofacto-io/ipso`](https://github.com/ipsofacto-io/ipso).
+
+## Local sandboxes
+
+[`sandbox/`](sandbox/) builds modular images for the core and Kubernetes tools, TypeScript, JVM, Python, and live IaC synthesis. `bash sandbox/launch.sh core` opens a break-and-fix guide and a free shell. The control-plane sandbox lives in [`ipso-server`](https://github.com/ipsofacto-io/ipso-server) under `deploy/sandbox`.
 
 ## License
 

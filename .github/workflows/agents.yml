@@ -1,0 +1,45 @@
+name: agents
+
+on:
+  pull_request:
+    paths:
+      - agents/**
+      - .github/workflows/agents.yml
+  push:
+    branches: [main]
+    paths:
+      - agents/**
+      - .github/workflows/agents.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agents-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: agents / e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install ipso
+        run: |
+          set -euo pipefail
+          bin="${RUNNER_TEMP}/bin"
+          mkdir -p "$bin"
+          tmp="$(mktemp -d)"
+          curl -fsSL -o "${tmp}/ipso.tar.gz" https://github.com/ipsofacto-io/ipso/releases/download/v0.7.0/ipso_0.7.0_linux_amd64.tar.gz
+          echo "bd3fb22623e34072effd8b9cbb97ff722a922c97cacb9bfaec965720ed852633  ${tmp}/ipso.tar.gz" | sha256sum -c -
+          tar -xzf "${tmp}/ipso.tar.gz" -C "$tmp"
+          install -m 0755 "${tmp}/ipso" "${bin}/ipso"
+          echo "$bin" >> "$GITHUB_PATH"
+      - name: Run agent guardrail checks
+        run: bash agents/e2e.sh

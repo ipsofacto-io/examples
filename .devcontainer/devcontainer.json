@@ -1,0 +1,11 @@
+{
+  "name": "ipso core sandbox",
+  "build": {
+    "dockerfile": "../sandbox/Dockerfile",
+    "context": "..",
+    "target": "core-k8s"
+  },
+  "workspaceFolder": "/work",
+  "overrideCommand": true,
+  "shutdownAction": "none"
+}
