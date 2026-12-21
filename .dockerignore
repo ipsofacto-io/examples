@@ -1,0 +1,15 @@
+.git
+**/.ipso/build
+**/.ipso/baseline.json
+**/node_modules
+**/.venv
+**/__pycache__
+**/*.pem
+kubernetes/rendered
+supply-chain/bundle
+agents/.cursor
+agents/.github
+agents/.kiro
+agents/services/AGENTS.md
+agents/services/CLAUDE.md
+agents/services/GEMINI.md

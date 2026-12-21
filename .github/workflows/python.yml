@@ -1,0 +1,61 @@
+name: python
+
+on:
+  pull_request:
+    paths:
+      - python/**
+      - .github/tools/importlinter/**
+      - .github/tools/semgrep/**
+      - .github/workflows/python.yml
+  push:
+    branches: [main]
+    paths:
+      - python/**
+      - .github/tools/importlinter/**
+      - .github/tools/semgrep/**
+      - .github/workflows/python.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: python-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: python / e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            .github/tools/importlinter/requirements.txt
+            .github/tools/semgrep/requirements.txt
+      - name: Install ipso and pinned tools
+        run: |
+          set -euo pipefail
+          bin="${RUNNER_TEMP}/bin"
+          mkdir -p "$bin"
+          tmp="$(mktemp -d)"
+          curl -fsSL -o "${tmp}/ipso.tar.gz" https://github.com/ipsofacto-io/ipso/releases/download/v0.7.0/ipso_0.7.0_linux_amd64.tar.gz
+          echo "bd3fb22623e34072effd8b9cbb97ff722a922c97cacb9bfaec965720ed852633  ${tmp}/ipso.tar.gz" | sha256sum -c -
+          tar -xzf "${tmp}/ipso.tar.gz" -C "$tmp"
+          install -m 0755 "${tmp}/ipso" "${bin}/ipso"
+          python -m venv "${RUNNER_TEMP}/importlinter"
+          "${RUNNER_TEMP}/importlinter/bin/pip" install --require-hashes --no-deps -r .github/tools/importlinter/requirements.txt
+          python -m venv "${RUNNER_TEMP}/semgrep"
+          "${RUNNER_TEMP}/semgrep/bin/pip" install --require-hashes --no-deps -r .github/tools/semgrep/requirements.txt
+          {
+            echo "$bin"
+            echo "${RUNNER_TEMP}/importlinter/bin"
+            echo "${RUNNER_TEMP}/semgrep/bin"
+          } >> "$GITHUB_PATH"
+      - name: Run Python canonical example checks
+        run: bash python/e2e.sh
