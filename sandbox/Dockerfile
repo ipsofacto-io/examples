@@ -18,9 +18,9 @@ COPY sandbox/smoke/core.sh /opt/ipso-sandbox/smoke.sh
 COPY sandbox/entrypoint.sh /usr/local/bin/ipso-sandbox
 RUN chmod 0755 /usr/local/bin/ipso-sandbox /opt/ipso-sandbox/smoke.sh
 WORKDIR /work
-RUN useradd --create-home --uid 1000 --shell /bin/bash sandbox \
- && chown -R sandbox:sandbox /work
-USER sandbox
+RUN if ! id -u 1000 >/dev/null 2>&1; then useradd --create-home --uid 1000 --shell /bin/bash sandbox; fi \
+ && chown -R 1000:1000 /work
+USER 1000
 ENTRYPOINT ["ipso-sandbox"]
 
 FROM node:26-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214 AS typescript
@@ -41,9 +41,9 @@ COPY sandbox/smoke/typescript.sh /opt/ipso-sandbox/smoke.sh
 COPY sandbox/entrypoint.sh /usr/local/bin/ipso-sandbox
 RUN chmod 0755 /usr/local/bin/ipso-sandbox /opt/ipso-sandbox/smoke.sh
 WORKDIR /work/typescript
-RUN useradd --create-home --uid 1000 --shell /bin/bash sandbox \
- && chown -R sandbox:sandbox /work
-USER sandbox
+RUN if ! id -u 1000 >/dev/null 2>&1; then useradd --create-home --uid 1000 --shell /bin/bash sandbox; fi \
+ && chown -R 1000:1000 /work
+USER 1000
 ENTRYPOINT ["ipso-sandbox"]
 
 FROM eclipse-temurin:21-jdk-noble@sha256:94b1944cddd1829ecf6adec6f7b0dd9eb8727320d91309cf053ee9429baf5630 AS jvm
@@ -64,9 +64,9 @@ COPY sandbox/smoke/jvm.sh /opt/ipso-sandbox/smoke.sh
 COPY sandbox/entrypoint.sh /usr/local/bin/ipso-sandbox
 RUN chmod 0755 /usr/local/bin/ipso-sandbox /opt/ipso-sandbox/smoke.sh
 WORKDIR /work/jvm
-RUN useradd --create-home --uid 1000 --shell /bin/bash sandbox \
- && chown -R sandbox:sandbox /work
-USER sandbox
+RUN if ! id -u 1000 >/dev/null 2>&1; then useradd --create-home --uid 1000 --shell /bin/bash sandbox; fi \
+ && chown -R 1000:1000 /work
+USER 1000
 ENTRYPOINT ["ipso-sandbox"]
 
 FROM python:3.13-slim-bookworm@sha256:e7eb637a371cde6969075753238611dfda78dc9eeea4b5790708ebf4f1addee7 AS python
@@ -86,9 +86,9 @@ COPY sandbox/smoke/python.sh /opt/ipso-sandbox/smoke.sh
 COPY sandbox/entrypoint.sh /usr/local/bin/ipso-sandbox
 RUN chmod 0755 /usr/local/bin/ipso-sandbox /opt/ipso-sandbox/smoke.sh
 WORKDIR /work/python
-RUN useradd --create-home --uid 1000 --shell /bin/bash sandbox \
- && chown -R sandbox:sandbox /work
-USER sandbox
+RUN if ! id -u 1000 >/dev/null 2>&1; then useradd --create-home --uid 1000 --shell /bin/bash sandbox; fi \
+ && chown -R 1000:1000 /work
+USER 1000
 ENTRYPOINT ["ipso-sandbox"]
 
 FROM node:26-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214 AS iac-adapters
@@ -105,7 +105,7 @@ COPY sandbox/smoke/iac.sh /opt/ipso-sandbox/smoke.sh
 COPY sandbox/entrypoint.sh /usr/local/bin/ipso-sandbox
 RUN chmod 0755 /usr/local/bin/ipso-sandbox /opt/ipso-sandbox/smoke.sh
 WORKDIR /work/adapters
-RUN useradd --create-home --uid 1000 --shell /bin/bash sandbox \
- && chown -R sandbox:sandbox /work
-USER sandbox
+RUN if ! id -u 1000 >/dev/null 2>&1; then useradd --create-home --uid 1000 --shell /bin/bash sandbox; fi \
+ && chown -R 1000:1000 /work
+USER 1000
 ENTRYPOINT ["ipso-sandbox"]
