@@ -1,0 +1,65 @@
+name: sandbox
+
+on:
+  pull_request:
+    paths:
+      - sandbox/**
+      - .devcontainer/**
+      - terraform/**
+      - kubernetes/**
+      - adapters/**
+      - agents/**
+      - supply-chain/**
+      - typescript/**
+      - jvm/**
+      - python/**
+      - atlantis/**
+      - .github/tools/**
+      - .github/workflows/sandbox.yml
+  push:
+    branches: [main]
+    paths:
+      - sandbox/**
+      - .devcontainer/**
+      - terraform/**
+      - kubernetes/**
+      - adapters/**
+      - agents/**
+      - supply-chain/**
+      - typescript/**
+      - jvm/**
+      - python/**
+      - atlantis/**
+      - .github/tools/**
+      - .github/workflows/sandbox.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sandbox-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: sandbox / smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build and smoke each family image
+        run: |
+          set -euo pipefail
+          for family in core typescript jvm python iac; do
+            docker compose -f sandbox/compose.yaml --profile "$family" build "$family"
+            docker compose -f sandbox/compose.yaml --profile "$family" run --rm "$family" bash /opt/ipso-sandbox/smoke.sh
+          done
+      - name: Keep Atlantis and Gitea up with two pull requests
+        run: |
+          set -euo pipefail
+          bash sandbox/atlantis-up.sh
+          curl -fsS http://127.0.0.1:3000/api/healthz >/dev/null
+          curl -fsS http://127.0.0.1:4141/healthz >/dev/null
+          docker compose -p ipso-sandbox-atlantis -f atlantis/compose.yaml --profile atlantis down --volumes
