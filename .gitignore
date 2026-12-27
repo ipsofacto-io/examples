@@ -37,4 +37,13 @@ __pycache__/
 
 # ipso build outputs
 .ipso/build/
+**/.ipso/build/
+**/.ipso/baseline.json
 kubernetes/rendered/
+supply-chain/bundle/
+agents/services/AGENTS.md
+agents/services/CLAUDE.md
+agents/services/GEMINI.md
+agents/.github/
+agents/.cursor/
+agents/.kiro/
