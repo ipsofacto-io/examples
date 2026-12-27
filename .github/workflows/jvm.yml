@@ -31,7 +31,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "21"
@@ -47,8 +47,8 @@ jobs:
           jars="${RUNNER_TEMP}/archunit-jars"
           mkdir -p "$bin" "$jars"
           tmp="$(mktemp -d)"
-          curl -fsSL -o "${tmp}/ipso.tar.gz" https://github.com/ipsofacto-io/ipso/releases/download/v0.6.0/ipso_0.6.0_linux_amd64.tar.gz
-          echo "21b840d09c348d624b8625d44e77c23d7b2f4f3bf57e1370f388000580a8e533  ${tmp}/ipso.tar.gz" | sha256sum -c -
+          curl -fsSL -o "${tmp}/ipso.tar.gz" https://github.com/ipsofacto-io/ipso/releases/download/v0.8.0/ipso_0.8.0_linux_amd64.tar.gz
+          echo "8f89c3228949193f33cc82865d1db9a99e5fc6a858adcc51284e13736fe0ae85  ${tmp}/ipso.tar.gz" | sha256sum -c -
           tar -xzf "${tmp}/ipso.tar.gz" -C "$tmp"
           install -m 0755 "${tmp}/ipso" "${bin}/ipso"
 

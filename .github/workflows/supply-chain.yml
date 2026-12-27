@@ -1,0 +1,42 @@
+name: supply-chain
+
+on:
+  pull_request:
+    paths:
+      - supply-chain/**
+      - .github/workflows/supply-chain.yml
+  push:
+    branches: [main]
+    paths:
+      - supply-chain/**
+      - .github/workflows/supply-chain.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supply-chain-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: supply-chain / e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install ipso
+        run: |
+          set -euo pipefail
+          bin="${RUNNER_TEMP}/bin"
+          mkdir -p "$bin"
+          tmp="$(mktemp -d)"
+          curl -fsSL -o "${tmp}/ipso.tar.gz" https://github.com/ipsofacto-io/ipso/releases/download/v0.8.0/ipso_0.8.0_linux_amd64.tar.gz
+          echo "8f89c3228949193f33cc82865d1db9a99e5fc6a858adcc51284e13736fe0ae85  ${tmp}/ipso.tar.gz" | sha256sum -c -
+          tar -xzf "${tmp}/ipso.tar.gz" -C "$tmp"
+          install -m 0755 "${tmp}/ipso" "${bin}/ipso"
+          echo "$bin" >> "$GITHUB_PATH"
+      - name: Run supply-chain example checks
+        run: bash supply-chain/e2e.sh

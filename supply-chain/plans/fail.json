@@ -1,0 +1,54 @@
+{
+  "format_version": "1.2",
+  "configuration": {
+    "root_module": {
+      "module_calls": {
+        "network": {
+          "source": "github.com/untrusted-org/terraform-aws-vpc",
+          "version_constraint": "~> 1.0"
+        }
+      }
+    }
+  },
+  "resource_changes": [
+    {
+      "address": "aws_s3_bucket.artifacts",
+      "mode": "managed",
+      "type": "aws_s3_bucket",
+      "change": {
+        "actions": ["create"],
+        "after": {
+          "bucket": "ipso-artifacts"
+        },
+        "after_unknown": {}
+      }
+    },
+    {
+      "address": "aws_s3_bucket_acl.artifacts",
+      "mode": "managed",
+      "type": "aws_s3_bucket_acl",
+      "change": {
+        "actions": ["create"],
+        "after": {
+          "bucket": "ipso-artifacts",
+          "acl": "public-read"
+        },
+        "after_unknown": {}
+      }
+    },
+    {
+      "address": "aws_db_instance.orders",
+      "mode": "managed",
+      "type": "aws_db_instance",
+      "change": {
+        "actions": ["create"],
+        "after": {
+          "identifier": "orders-prod",
+          "engine": "mysql",
+          "storage_encrypted": true
+        },
+        "after_unknown": {}
+      }
+    }
+  ]
+}
