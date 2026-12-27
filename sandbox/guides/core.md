@@ -1,6 +1,6 @@
 # Core and Kubernetes sandbox
 
-This image already has `ipso` 0.7.0, Helm 4.3.1, Kustomize 5.8.3, Kyverno 1.19.2, and Gator 3.23.1. Nothing here needs a cloud account.
+This image already has `ipso` 0.8.0, Helm 4.3.1, Kustomize 5.8.3, Kyverno 1.19.2, and Gator 3.23.1. Nothing here needs a cloud account.
 
 ## 01 Quickstart
 

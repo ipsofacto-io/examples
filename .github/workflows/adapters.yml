@@ -36,8 +36,8 @@ jobs:
           bin="${RUNNER_TEMP}/bin"
           mkdir -p "$bin"
           tmp="$(mktemp -d)"
-          curl -fsSL -o "${tmp}/ipso.tar.gz" https://github.com/ipsofacto-io/ipso/releases/download/v0.4.0/ipso_0.4.0_linux_amd64.tar.gz
-          echo "632511629b3f8bbb01defba4156638177c454da951baf216fb70a0cc1350ab60  ${tmp}/ipso.tar.gz" | sha256sum -c -
+          curl -fsSL -o "${tmp}/ipso.tar.gz" https://github.com/ipsofacto-io/ipso/releases/download/v0.8.0/ipso_0.8.0_linux_amd64.tar.gz
+          echo "8f89c3228949193f33cc82865d1db9a99e5fc6a858adcc51284e13736fe0ae85  ${tmp}/ipso.tar.gz" | sha256sum -c -
           tar -xzf "${tmp}/ipso.tar.gz" -C "$bin" ipso
           curl -fsSL -o "${tmp}/pulumi.tar.gz" https://github.com/pulumi/pulumi/releases/download/v3.273.0/pulumi-v3.273.0-linux-x64.tar.gz
           echo "ec08f86671fd58f0a186540e1cee00066393beaf5c6716b0075f690919800432  ${tmp}/pulumi.tar.gz" | sha256sum -c -

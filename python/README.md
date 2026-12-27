@@ -8,7 +8,7 @@ A shop package enforcing two canonical decisions with `ipso check importlinter` 
 
 ## Run locally
 
-You need `ipso` 0.7.0, a `python` on `PATH` with import-linter 2.15 and grimp 3.18, and Semgrep 1.182.1.
+You need `ipso` 0.8.0, a `python` on `PATH` with import-linter 2.15 and grimp 3.18, and Semgrep 1.182.1.
 
 ```bash
 bash python/e2e.sh
