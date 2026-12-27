@@ -9,7 +9,7 @@ Offline samples for `ipso rules`, `ipso hook`, and `ipso mcp`. No coding-agent s
 
 ## Run locally
 
-You need `ipso` 0.7.0 and Python 3 on `PATH`.
+You need `ipso` 0.8.0 and Python 3 on `PATH`.
 
 ```bash
 bash agents/e2e.sh

@@ -8,7 +8,7 @@ Baselines, signed bundles, and offline evidence gates. No scanner account and no
 
 ## Run locally
 
-You need `ipso` 0.7.0 and OpenSSL on `PATH`.
+You need `ipso` 0.8.0 and OpenSSL on `PATH`.
 
 ```bash
 bash supply-chain/e2e.sh

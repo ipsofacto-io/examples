@@ -22,7 +22,7 @@ Each canonical stack holds ten accepted decisions across TypeScript, JVM, Terraf
 
 | Sample | What it demonstrates | Verification status | Location |
 | --- | --- | --- | --- |
-| GitHub Actions + Terraform | `ipso check plan` via [`ipso-action`](https://github.com/ipsofacto-io/ipso-action) with SARIF and evidence upload | Runs in CI on every pull request (`ipso` v0.4.0) | [`.github/workflows/ipso.yml`](.github/workflows/ipso.yml) |
+| GitHub Actions + Terraform | `ipso check plan` via [`ipso-action`](https://github.com/ipsofacto-io/ipso-action) with SARIF and evidence upload | Runs in CI on every pull request (`ipso` v0.8.0) | [`.github/workflows/ipso.yml`](.github/workflows/ipso.yml) |
 | Atlantis | Server-side Atlantis workflow that blocks `atlantis apply` on failing plans | End-to-end `atlantis / e2e` job against throwaway Gitea | [`atlantis/`](atlantis/) |
 | Pulumi, CloudFormation, CDK, Bicep | Passing and failing samples for each IaC adapter family | End-to-end `adapters / e2e` job with real tools (no cloud account) | [`adapters/`](adapters/) |
 | Agent hooks and MCP | Offline `ipso hook` events and a stdio `ipso mcp` client | End-to-end `agents / e2e` job | [`agents/`](agents/) |
