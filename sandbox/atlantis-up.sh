@@ -156,33 +156,31 @@ esac
 
 rm -rf "$workdir"
 
+password="Password:  ${developer_password}"
 if [ -n "${CI:-}${GITHUB_ACTIONS:-}" ]; then
-  cat <<EOF
-Atlantis sandbox is up.
-
-Gitea:     ${GITEA_URL}
-Atlantis:  http://127.0.0.1:4141
-User:      ${OWNER}
-
-Pull ${blocked_pull} opens a public endpoint and is blocked.
-Pull ${warn_pull} keeps the endpoint private and only warns about the missing owner.
-
-Stop with:
-  ${engine} compose -p ${PROJECT} -f atlantis/compose.yaml --profile atlantis down --volumes
-EOF
-else
-  cat <<EOF
-Atlantis sandbox is up.
-
-Gitea:     ${GITEA_URL}
-Atlantis:  http://127.0.0.1:4141
-User:      ${OWNER}
-Password:  ${developer_password}
-
-Pull ${blocked_pull} opens a public endpoint and is blocked.
-Pull ${warn_pull} keeps the endpoint private and only warns about the missing owner.
-
-Stop with:
-  ${engine} compose -p ${PROJECT} -f atlantis/compose.yaml --profile atlantis down --volumes
-EOF
+  password="Password:  not shown in CI"
 fi
+
+cat <<EOF
+
+Atlantis sandbox is up.
+
+Gitea:     ${GITEA_URL}
+Atlantis:  http://127.0.0.1:4141
+User:      ${OWNER}
+${password}
+
+Ines applies Terraform from pull requests. Ravi wants to test a service from home and opens its endpoint to the
+internet. It's one changed line, and Ines has ten other pull requests to read.
+
+1. Sign in and open ${GITEA_URL}/${OWNER}/${REPO}/pulls/${blocked_pull}
+   Atlantis answered before Ines did. The plan failed, and the comment names the resource and the reason.
+   Write "atlantis apply" in a comment: there's no plan to apply.
+
+2. Open ${GITEA_URL}/${OWNER}/${REPO}/pulls/${warn_pull}
+   Ravi keeps the endpoint private. The plan passes, with a warning that the endpoint has no owner.
+   Write "atlantis apply" in a comment: it works, because the team decided that a missing owner only warns.
+
+Stop with:
+  ${engine} compose -p ${PROJECT} -f atlantis/compose.yaml --profile atlantis down --volumes
+EOF

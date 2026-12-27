@@ -102,7 +102,7 @@ The `atlantis / e2e` CI job proves both paths whenever `atlantis/` changes.
 
 ## Local sandboxes
 
-[`sandbox/`](sandbox/) builds modular images for the core and Kubernetes tools, TypeScript, JVM, Python, and live IaC synthesis. `bash sandbox/launch.sh core` opens a break-and-fix guide and a free shell. The control-plane sandbox lives in [`ipso-server`](https://github.com/ipsofacto-io/ipso-server) under `deploy/sandbox`.
+[`sandbox/`](sandbox/) builds modular images for the core and Kubernetes tools, TypeScript, JVM, Python, and live IaC synthesis. Each one tells short stories about a team at an online shop: who is involved, what goes wrong, and what ipso does about it. Start with `bash sandbox/launch.sh core`, or read the stories in [`sandbox/README.md`](sandbox/README.md). The control-plane sandbox lives in [`ipso-server`](https://github.com/ipsofacto-io/ipso-server) under `deploy/sandbox`.
 
 ## License
 
