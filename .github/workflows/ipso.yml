@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ipsofacto-io/ipso-action@af9246eeaabc890b9dfd7d67d6995abb75ad9967 # v0.1.0
+      - uses: ipsofacto-io/ipso-action@ee528c5479a6c2f4e5566b0aad687710ade32e88 # v0.2.1
         with:
           command: plan
           args: terraform/plan.json
