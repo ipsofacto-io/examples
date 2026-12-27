@@ -5,10 +5,10 @@ ARG TARGETARCH
 
 USER root
 RUN set -eu; \
-    version=0.4.0; \
+    version=0.8.0; \
     case "${TARGETARCH}" in \
-      amd64) checksum=632511629b3f8bbb01defba4156638177c454da951baf216fb70a0cc1350ab60 ;; \
-      arm64) checksum=af7a23a266e580efe01b8a81d5e77757fb27d789c2c02400382fe8f7de4b5786 ;; \
+      amd64) checksum=8f89c3228949193f33cc82865d1db9a99e5fc6a858adcc51284e13736fe0ae85 ;; \
+      arm64) checksum=1c0baac65ad547218ecefcbfeef20dc9f7f8766426983f60b1374eac89012139 ;; \
       *) echo "no ipso release for ${TARGETARCH}" >&2; exit 1 ;; \
     esac; \
     archive="ipso_${version}_linux_${TARGETARCH}.tar.gz"; \

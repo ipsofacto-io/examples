@@ -1,0 +1,74 @@
+name: docs-dispatch
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  checks: read
+  actions: read
+
+concurrency:
+  group: docs-dispatch-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  wait:
+    name: docs-dispatch / wait
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      skip: ${{ steps.gate.outputs.skip }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Wait until every started check on this commit has passed
+        id: gate
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          current="$(gh api "repos/${GITHUB_REPOSITORY}/commits/main" --jq .sha)"
+          if [[ "${current}" != "${SHA}" ]]; then
+            echo "main moved to ${current}; skip dispatch for ${SHA}"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          bash .github/scripts/wait-for-green-checks.sh "${SHA}" "docs-dispatch" '["markdownlint","ipso / plan","security / gitleaks","security / trivy","security / semgrep","security / codeql","scorecard / scorecard"]'
+          current="$(gh api "repos/${GITHUB_REPOSITORY}/commits/main" --jq .sha)"
+          if [[ "${current}" != "${SHA}" ]]; then
+            echo "main moved to ${current}; skip dispatch for ${SHA}"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+
+  dispatch:
+    name: docs-dispatch / dispatch
+    needs: wait
+    if: needs.wait.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: docs-dispatch
+    steps:
+      - name: Start the docs deploy on ipso main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IPSO_DOCS_DISPATCH_TOKEN: ${{ secrets.IPSO_DOCS_DISPATCH_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "${IPSO_DOCS_DISPATCH_TOKEN}"
+          current="$(gh api "repos/${GITHUB_REPOSITORY}/commits/main" --jq .sha)"
+          if [[ "${current}" != "${GITHUB_SHA}" ]]; then
+            echo "main moved to ${current}; skip dispatch for ${GITHUB_SHA}"
+            exit 0
+          fi
+          GH_TOKEN="${IPSO_DOCS_DISPATCH_TOKEN}" gh api --method POST \
+            -H "Accept: application/vnd.github+json" \
+            repos/ipsofacto-io/ipso/actions/workflows/docs-deploy.yml/dispatches \
+            -f ref=main \
+            -f "inputs[examples_ref]=${GITHUB_SHA}"
