@@ -13,10 +13,11 @@ COPY kubernetes /work/kubernetes
 COPY adapters /work/adapters
 COPY agents /work/agents
 COPY supply-chain /work/supply-chain
-COPY sandbox/guides/core.md /opt/ipso-sandbox/guide.md
+COPY sandbox/guides/core /opt/ipso-sandbox/stories
 COPY sandbox/smoke/core.sh /opt/ipso-sandbox/smoke.sh
 COPY sandbox/entrypoint.sh /usr/local/bin/ipso-sandbox
-RUN chmod 0755 /usr/local/bin/ipso-sandbox /opt/ipso-sandbox/smoke.sh
+COPY sandbox/story.sh /usr/local/bin/story
+RUN chmod 0755 /usr/local/bin/ipso-sandbox /usr/local/bin/story /opt/ipso-sandbox/smoke.sh
 WORKDIR /work
 RUN if ! id -u 1000 >/dev/null 2>&1; then useradd --create-home --uid 1000 --shell /bin/bash sandbox; fi \
  && chown -R 1000:1000 /work
@@ -36,10 +37,11 @@ RUN bash /tmp/install-ipso.sh && bash /tmp/install-semgrep.sh && bash /tmp/insta
  && rm -rf /tmp/install-ipso.sh /tmp/install-semgrep.sh /tmp/install-node-tools.sh /tmp/semgrep-requirements.txt /tmp/depcruise /tmp/eslint
 ENV PATH="/opt/eslint/node_modules/.bin:/opt/semgrep/bin:${PATH}"
 COPY typescript /work/typescript
-COPY sandbox/guides/typescript.md /opt/ipso-sandbox/guide.md
+COPY sandbox/guides/typescript /opt/ipso-sandbox/stories
 COPY sandbox/smoke/typescript.sh /opt/ipso-sandbox/smoke.sh
 COPY sandbox/entrypoint.sh /usr/local/bin/ipso-sandbox
-RUN chmod 0755 /usr/local/bin/ipso-sandbox /opt/ipso-sandbox/smoke.sh
+COPY sandbox/story.sh /usr/local/bin/story
+RUN chmod 0755 /usr/local/bin/ipso-sandbox /usr/local/bin/story /opt/ipso-sandbox/smoke.sh
 WORKDIR /work/typescript
 RUN if ! id -u 1000 >/dev/null 2>&1; then useradd --create-home --uid 1000 --shell /bin/bash sandbox; fi \
  && chown -R 1000:1000 /work /opt/eslint
@@ -59,10 +61,11 @@ RUN bash /tmp/install-ipso.sh && bash /tmp/install-semgrep.sh && bash /tmp/insta
 ENV PATH="/opt/semgrep/bin:${PATH}"
 ENV ARCHUNIT_JARS=/opt/archunit-jars
 COPY jvm /work/jvm
-COPY sandbox/guides/jvm.md /opt/ipso-sandbox/guide.md
+COPY sandbox/guides/jvm /opt/ipso-sandbox/stories
 COPY sandbox/smoke/jvm.sh /opt/ipso-sandbox/smoke.sh
 COPY sandbox/entrypoint.sh /usr/local/bin/ipso-sandbox
-RUN chmod 0755 /usr/local/bin/ipso-sandbox /opt/ipso-sandbox/smoke.sh
+COPY sandbox/story.sh /usr/local/bin/story
+RUN chmod 0755 /usr/local/bin/ipso-sandbox /usr/local/bin/story /opt/ipso-sandbox/smoke.sh
 WORKDIR /work/jvm
 RUN if ! id -u 1000 >/dev/null 2>&1; then useradd --create-home --uid 1000 --shell /bin/bash sandbox; fi \
  && chown -R 1000:1000 /work
@@ -81,10 +84,11 @@ RUN bash /tmp/install-ipso.sh && bash /tmp/install-semgrep.sh && bash /tmp/insta
  && rm -rf /tmp/install-ipso.sh /tmp/install-semgrep.sh /tmp/install-python-tools.sh /tmp/semgrep-requirements.txt /tmp/importlinter-requirements.txt
 ENV PATH="/opt/importlinter/bin:/opt/semgrep/bin:${PATH}"
 COPY python /work/python
-COPY sandbox/guides/python.md /opt/ipso-sandbox/guide.md
+COPY sandbox/guides/python /opt/ipso-sandbox/stories
 COPY sandbox/smoke/python.sh /opt/ipso-sandbox/smoke.sh
 COPY sandbox/entrypoint.sh /usr/local/bin/ipso-sandbox
-RUN chmod 0755 /usr/local/bin/ipso-sandbox /opt/ipso-sandbox/smoke.sh
+COPY sandbox/story.sh /usr/local/bin/story
+RUN chmod 0755 /usr/local/bin/ipso-sandbox /usr/local/bin/story /opt/ipso-sandbox/smoke.sh
 WORKDIR /work/python
 RUN if ! id -u 1000 >/dev/null 2>&1; then useradd --create-home --uid 1000 --shell /bin/bash sandbox; fi \
  && chown -R 1000:1000 /work
@@ -100,10 +104,11 @@ COPY sandbox/install-ipso.sh sandbox/install-iac.sh /tmp/
 RUN bash /tmp/install-ipso.sh && bash /tmp/install-iac.sh && rm /tmp/install-ipso.sh /tmp/install-iac.sh
 COPY adapters /work/adapters
 RUN npm ci --ignore-scripts --prefix /work/adapters/cdk
-COPY sandbox/guides/iac.md /opt/ipso-sandbox/guide.md
+COPY sandbox/guides/iac /opt/ipso-sandbox/stories
 COPY sandbox/smoke/iac.sh /opt/ipso-sandbox/smoke.sh
 COPY sandbox/entrypoint.sh /usr/local/bin/ipso-sandbox
-RUN chmod 0755 /usr/local/bin/ipso-sandbox /opt/ipso-sandbox/smoke.sh
+COPY sandbox/story.sh /usr/local/bin/story
+RUN chmod 0755 /usr/local/bin/ipso-sandbox /usr/local/bin/story /opt/ipso-sandbox/smoke.sh
 WORKDIR /work/adapters
 RUN if ! id -u 1000 >/dev/null 2>&1; then useradd --create-home --uid 1000 --shell /bin/bash sandbox; fi \
  && chown -R 1000:1000 /work
