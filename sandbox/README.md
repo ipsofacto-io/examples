@@ -105,7 +105,7 @@ docker compose -f sandbox/compose.yaml --profile core build core
 
 The core sandbox also opens from [`.devcontainer/devcontainer.json`](../.devcontainer/devcontainer.json). Type `story` in its terminal to start.
 
-You can also try seven stories in the browser at [play.ipsoplatform.io](https://play.ipsoplatform.io), once that host is published. The images here are built on your machine and aren't published.
+You can also try seven stories in the browser at [play.ipsoplatform.io](https://play.ipsoplatform.io), which is not open to everyone yet. The images here are built on your machine and aren't published.
 
 ## Change a story
 
