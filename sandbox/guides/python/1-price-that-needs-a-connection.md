@@ -2,16 +2,16 @@
 
 ## Who's involved
 
-- **Ravi**, backend developer. Works on the Python shop.
-- **Oskar**, staff engineer. Drew the package layout.
+- **Tom**, backend developer. Works on the Python shop.
+- **James**, staff engineer. Drew the package layout.
 
 ## What happened
 
-Ravi needs the current stock inside the domain package and imports connect from shop.infra.
+Tom needs the current stock inside the domain package and imports connect from shop.infra.
 
 ## How it usually goes wrong
 
-The domain package holds the shop's rules and shouldn't care where data lives. After this import, nobody can use those rules without a database. The layout exists only in a diagram that Ravi has never seen.
+The domain package holds the shop's rules and shouldn't care where data lives. After this import, nobody can use those rules without a database. The layout exists only in a diagram that Tom has never seen.
 
 ## What ipso changes
 
@@ -29,7 +29,7 @@ cp -R /work/python/. .
 ipso compile
 ```
 
-### Ravi: add the import
+### Tom: add the import
 
 One line at the end of the domain package.
 
@@ -44,9 +44,9 @@ shop-import-boundaries: checks[0] (block): forbidden shop.domain -> shop.infra (
 
 Stopped. The domain can't import the infrastructure.
 
-### Ravi: ask why
+### Tom: ask why
 
-Ravi has never heard of this rule.
+Tom has never heard of this rule.
 
 ```bash
 ipso explain shop-import-boundaries
@@ -56,9 +56,9 @@ ipso explain shop-import-boundaries
 `shop.api` may import `shop.domain`. `shop.domain` must not import `shop.infra`. `shop.billing` and `shop.shipping` stay independent of each other.
 ```
 
-The diagram from Oskar's laptop, in words, next to the code.
+The diagram from James's laptop, in words, next to the code.
 
-### Ravi: pass the data in instead
+### Tom: pass the data in instead
 
 The caller reads the stock and hands it over, so the import goes away.
 
@@ -75,8 +75,8 @@ The rules of the shop work without a database again.
 
 ## What changed for the team
 
-- **Ravi** learns the layout from the first mistake, with the reason.
-- **Oskar** has a layout that stays true, not only a diagram.
+- **Tom** learns the layout from the first mistake, with the reason.
+- **James** has a layout that stays true, not only a diagram.
 
 ## What ipso doesn't do here
 

@@ -2,12 +2,12 @@
 
 ## Who's involved
 
-- **Mei**, payments developer. Works on the Java billing service.
-- **Oskar**, staff engineer. Designed its layers.
+- **Emma**, payments developer. Works on the Java billing service.
+- **James**, staff engineer. Designed its layers.
 
 ## What happened
 
-Mei needs to check whether an order was already saved. The quickest way is to give the Order class its own OrderStore.
+Emma needs to check whether an order was already saved. The quickest way is to give the Order class its own OrderStore.
 
 ## How it usually goes wrong
 
@@ -15,7 +15,7 @@ Order used to be plain Java. Now every test that creates one pulls in the databa
 
 ## What ipso changes
 
-Oskar's decision keeps the domain classes free of web and database code. ipso checks the compiled classes with ArchUnit.
+James's decision keeps the domain classes free of web and database code. ipso checks the compiled classes with ArchUnit.
 
 ## See it happen
 
@@ -29,7 +29,7 @@ cp -R /work/jvm/. .
 ipso compile
 ```
 
-### Mei: take the shortcut
+### Emma: take the shortcut
 
 Order gets a method that returns a store. Then we compile the service.
 
@@ -46,7 +46,7 @@ import com.acme.billing.persistence.OrderStore;
 
 The compiler is happy.
 
-### Mei: check the layers
+### Emma: check the layers
 
 ArchUnit reads the compiled classes and looks at who uses whom.
 
@@ -63,9 +63,9 @@ domain-free-of-adapters: checks[0] (block): layers Method <com.acme.billing.doma
 
 Stopped. The domain depends on the persistence package, and the decision says it can't.
 
-### Mei: keep Order plain
+### Emma: keep Order plain
 
-OrderStore already has a method that takes an Order, so Mei calls that one and undoes the change.
+OrderStore already has a method that takes an Order, so Emma calls that one and undoes the change.
 
 ```bash
 cp /work/jvm/src/main/java/com/acme/billing/domain/Order.java src/main/java/com/acme/billing/domain/Order.java
@@ -81,8 +81,8 @@ The store knows about orders. Orders don't know about the store.
 
 ## What changed for the team
 
-- **Mei** can still test an order in milliseconds.
-- **Oskar** doesn't have to explain the layers in every review.
+- **Emma** can still test an order in milliseconds.
+- **James** doesn't have to explain the layers in every review.
 
 ## What ipso doesn't do here
 
