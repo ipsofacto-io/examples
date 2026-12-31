@@ -2,16 +2,16 @@
 
 ## Who's involved
 
-- **Mei**, payments developer. Owns the payment service and works with a coding agent.
+- **Emma**, payments developer. Owns the payment service and works with a coding agent.
 - **Coding agent**, an AI assistant that writes code. Knows only what it's told.
 
 ## What happened
 
-Mei asks a coding agent to add refunds to the payment service. The code arrives in seconds, and the refund amount is a float64.
+Emma asks a coding agent to add refunds to the payment service. The code arrives in seconds, and the refund amount is a float64.
 
 ## How it usually goes wrong
 
-A float64 can't hold most decimal amounts exactly, so totals drift by a cent. The team already settled this: money is stored as an int64. The agent wasn't in that meeting. If Mei misses one word in the diff, the bug ships.
+A float64 can't hold most decimal amounts exactly, so totals drift by a cent. The team already settled this: money is stored as an int64. The agent wasn't in that meeting. If Emma misses one word in the diff, the bug ships.
 
 ## What ipso changes
 
@@ -33,7 +33,7 @@ JSON
 sed 's/float64/int64/' edit-1.json > edit-2.json
 ```
 
-### Mei: see why the type matters
+### Emma: see why the type matters
 
 Add ten cents and twenty cents with floating-point numbers.
 
@@ -47,7 +47,7 @@ python3 -c "print(0.10 + 0.20)"
 
 Not quite thirty cents. Add up enough payments and the total is wrong.
 
-### Mei: give the agent the team's decisions
+### Emma: give the agent the team's decisions
 
 ipso writes the decisions into the instruction files that coding agents read. Then we open the one for Claude Code.
 
@@ -61,7 +61,7 @@ wrote services/CLAUDE.md
 Money fields use int64, not float64.
 ```
 
-Cursor, Copilot, Gemini and Kiro get their own file too. Mei doesn't have to paste the rule into every prompt.
+Cursor, Copilot, Gemini and Kiro get their own file too. Emma doesn't have to paste the rule into every prompt.
 
 ### Coding agent: use the wrong type anyway
 
@@ -105,7 +105,7 @@ Same decision, same answer, before a single line is written.
 
 ## What changed for the team
 
-- **Mei** reviews how refunds work, not which number type they use.
+- **Emma** reviews how refunds work, not which number type they use.
 - **Coding agent** gets the rule while it writes, not three review comments later.
 
 ## What ipso doesn't do here

@@ -170,15 +170,15 @@ Atlantis:  http://127.0.0.1:4141
 User:      ${OWNER}
 ${password}
 
-Ines applies Terraform from pull requests. Ravi wants to test a service from home and opens its endpoint to the
-internet. It's one changed line, and Ines has ten other pull requests to read.
+Kate applies Terraform from pull requests. Tom wants to test a service from home and opens its endpoint to the
+internet. It's one changed line, and Kate has ten other pull requests to read.
 
 1. Sign in and open ${GITEA_URL}/${OWNER}/${REPO}/pulls/${blocked_pull}
-   Atlantis answered before Ines did. The plan failed, and the comment names the resource and the reason.
+   Atlantis answered before Kate did. The plan failed, and the comment names the resource and the reason.
    Write "atlantis apply" in a comment: there's no plan to apply.
 
 2. Open ${GITEA_URL}/${OWNER}/${REPO}/pulls/${warn_pull}
-   Ravi keeps the endpoint private. The plan passes, with a warning that the endpoint has no owner.
+   Tom keeps the endpoint private. The plan passes, with a warning that the endpoint has no owner.
    Write "atlantis apply" in a comment: it works, because the team decided that a missing owner only warns.
 
 Stop with:

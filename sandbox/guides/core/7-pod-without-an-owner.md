@@ -2,16 +2,16 @@
 
 ## Who's involved
 
-- **Ines**, platform engineer. On call this week.
-- **Ravi**, backend developer. Deploys the API with Helm.
+- **Kate**, platform engineer. On call this week.
+- **Tom**, backend developer. Deploys the API with Helm.
 
 ## What happened
 
-It's 3 a.m. and a pod called ipso-api keeps restarting. Ines is on call and needs to reach the team behind it.
+It's 3 a.m. and a pod called ipso-api keeps restarting. Kate is on call and needs to reach the team behind it.
 
 ## How it usually goes wrong
 
-The chart can add the owner as a label, but someone left the value empty. Ines wakes up two wrong people before finding Ravi. The same week, a security review finds that another copy of the pod runs as root, because of one line in a values file.
+The chart can add the owner as a label, but someone left the value empty. Kate wakes up two wrong people before finding Tom. The same week, a security review finds that another copy of the pod runs as root, because of one line in a values file.
 
 ## What ipso changes
 
@@ -29,7 +29,7 @@ cp -R /work/kubernetes/. .
 ipso compile
 ```
 
-### Ravi: render the chart with the values for this deploy
+### Tom: render the chart with the values for this deploy
 
 ipso calls Helm and writes plain Kubernetes manifests. No cluster is involved.
 
@@ -45,7 +45,7 @@ name: ipso-api
 
 No owner anywhere: the chart leaves the label out when the value is empty. Kubernetes doesn't mind.
 
-### Ravi: check who owns it
+### Tom: check who owns it
 
 This decision is checked by Gatekeeper's own test tool, gator.
 
@@ -59,7 +59,7 @@ require-owner-label: checks[0] (block): Pod/ipso-api: missing required owner lab
 
 Stopped. The pod can't be deployed without the name of a team.
 
-### Ravi: check how it runs
+### Tom: check how it runs
 
 Another values file, for debugging, lets the container run as root. Kyverno checks this one.
 
@@ -74,7 +74,7 @@ run-as-non-root: checks[0] (block): default/Pod/ipso-api: runAsNonRoot must be t
 
 Stopped again, by a different engine. The result has the same form: decision, resource, reason.
 
-### Ravi: use the default values
+### Tom: use the default values
 
 The chart's own defaults name the owner and don't run as root.
 
@@ -93,8 +93,8 @@ Both pass. This is what goes to the cluster.
 
 ## What changed for the team
 
-- **Ines** finds the right team from the label, at any hour.
-- **Ravi** learns about the empty label from a check, not from a call at night.
+- **Kate** finds the right team from the label, at any hour.
+- **Tom** learns about the empty label from a check, not from a call at night.
 
 ## What ipso doesn't do here
 

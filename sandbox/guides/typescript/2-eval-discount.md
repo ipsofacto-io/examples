@@ -2,12 +2,12 @@
 
 ## Who's involved
 
-- **Ravi**, backend developer. Adds discounts to orders.
-- **Nadia**, security engineer.
+- **Tom**, backend developer. Adds discounts to orders.
+- **Sarah**, security engineer.
 
 ## What happened
 
-The sales team wants to type discount formulas such as 'total * 0.9'. Ravi finds that eval does this in one line.
+The sales team wants to type discount formulas such as 'total * 0.9'. Tom finds that eval does this in one line.
 
 ## How it usually goes wrong
 
@@ -29,7 +29,7 @@ cp -R /work/typescript/. .
 ipso compile
 ```
 
-### Ravi: add the formula
+### Tom: add the formula
 
 One new file in the orders service.
 
@@ -48,9 +48,9 @@ no-eval: checks[0] (block): javascript.no-eval services/orders/discount.ts:2
 
 Stopped, with the file and the line.
 
-### Ravi: ask why
+### Tom: ask why
 
-Ravi wants to know what's wrong with it before looking for another way.
+Tom wants to know what's wrong with it before looking for another way.
 
 ```bash
 ipso explain no-eval
@@ -62,7 +62,7 @@ TypeScript and JavaScript services must not call `eval` or `new Function`.
 
 The decision file also has the reason: it turns untrusted input into code.
 
-### Ravi: do the math without eval
+### Tom: do the math without eval
 
 Sales only ever needs a percentage, so a number is enough.
 
@@ -83,8 +83,8 @@ Sales gets discounts and nobody gets a way into the server.
 
 ## What changed for the team
 
-- **Nadia** doesn't have to read every pull request looking for eval.
-- **Ravi** ships the feature on the same day, in a safer form.
+- **Sarah** doesn't have to read every pull request looking for eval.
+- **Tom** ships the feature on the same day, in a safer form.
 
 ## What ipso doesn't do here
 

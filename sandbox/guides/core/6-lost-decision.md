@@ -2,13 +2,13 @@
 
 ## Who's involved
 
-- **Oskar**, staff engineer. Remembers that the team decided this.
-- **Ravi**, backend developer. Wants to share files with a partner through a public bucket.
-- **Nadia**, security engineer. Would own the rule, if anyone had asked.
+- **James**, staff engineer. Remembers that the team decided this.
+- **Tom**, backend developer. Wants to share files with a partner through a public bucket.
+- **Sarah**, security engineer. Would own the rule, if anyone had asked.
 
 ## What happened
 
-In a design meeting Ravi suggests a public bucket to share files with a partner. Oskar is sure the team ruled that out last year, but can't say where it's written.
+In a design meeting Tom suggests a public bucket to share files with a partner. James is sure the team ruled that out last year, but can't say where it's written.
 
 ## How it usually goes wrong
 
@@ -29,7 +29,7 @@ cd "$(mktemp -d)"
 cp -R /work/quickstart/. .
 ```
 
-### Oskar: find the old record
+### James: find the old record
 
 After some searching, here it is.
 
@@ -43,7 +43,7 @@ Artifact buckets stay private.
 
 It's easy to read, but who owns it? Which repositories does it cover? Does anything check it?
 
-### Oskar: import it
+### James: import it
 
 ipso adds the missing fields at the top of the file. We print just those.
 
@@ -58,11 +58,11 @@ owner: team:unknown
 checks: []
 ```
 
-ipso doesn't guess. Where the old page said nothing, it writes unknown, and Oskar can see what to ask.
+ipso doesn't guess. Where the old page said nothing, it writes unknown, and James can see what to ask.
 
-### Oskar: look at a complete record
+### James: look at a complete record
 
-Oskar talks to Nadia's team, which owns the rule. This is the finished version, in docs/decisions.
+James talks to Sarah's team, which owns the rule. This is the finished version, in docs/decisions.
 
 ```bash
 head -20 docs/decisions/0001-no-public-s3-acl.md
@@ -76,7 +76,7 @@ ref: ipso:aws/s3-no-public-acl
 
 Now it has an owner, a scope, a date for the next review and a rule that checks Terraform plans.
 
-### Oskar: make a typo
+### James: make a typo
 
 People edit these files by hand, so mistakes happen.
 
@@ -91,9 +91,9 @@ docs/decisions/0001-no-public-s3-acl.md: /status: value must be one of 'proposed
 
 ipso names the file, the field and the values it accepts. A broken decision doesn't just stop working in silence.
 
-### Ravi: fix it, and get the answer next time
+### Tom: fix it, and get the answer next time
 
-Oskar corrects the word. In the next meeting, Ravi looks it up.
+James corrects the word. In the next meeting, Tom looks it up.
 
 ```bash
 sed -i 's/acepted/accepted/' docs/decisions/0001-no-public-s3-acl.md
@@ -110,9 +110,9 @@ The question that restarted a debate now takes one command.
 
 ## What changed for the team
 
-- **Oskar** is no longer the only person who remembers.
-- **Ravi** gets an answer, and a team to talk to about sharing the files.
-- **Nadia** is asked before the next design, not after it.
+- **James** is no longer the only person who remembers.
+- **Tom** gets an answer, and a team to talk to about sharing the files.
+- **Sarah** is asked before the next design, not after it.
 
 ## What ipso doesn't do here
 
