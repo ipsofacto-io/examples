@@ -2,12 +2,12 @@
 
 ## Who's involved
 
-- **Mei**, payments developer. Adds a lookup by order number.
-- **Nadia**, security engineer.
+- **Emma**, payments developer. Adds a lookup by order number.
+- **Sarah**, security engineer.
 
 ## What happened
 
-Mei writes a query and adds the order number to the end of the SQL text. It works with every order number Mei tries.
+Emma writes a query and adds the order number to the end of the SQL text. It works with every order number Emma tries.
 
 ## How it usually goes wrong
 
@@ -29,7 +29,7 @@ cp -R /work/jvm/. .
 ipso compile
 ```
 
-### Mei: build the query from text
+### Emma: build the query from text
 
 The placeholder is replaced by the order number itself.
 
@@ -44,7 +44,7 @@ grep -n prepareStatement src/main/java/com/acme/billing/persistence/OrderStore.j
 
 Shorter than before, and it works.
 
-### Mei: check the code
+### Emma: check the code
 
 Semgrep looks at how the query text is built.
 
@@ -58,9 +58,9 @@ sql-no-string-query: checks[0] (block): java.sql-no-string-query src/main/java/c
 
 Stopped, with the file and the line.
 
-### Mei: use the placeholder
+### Emma: use the placeholder
 
-Mei goes back to the version with the question mark.
+Emma goes back to the version with the question mark.
 
 ```bash
 cp /work/jvm/src/main/java/com/acme/billing/persistence/OrderStore.java src/main/java/com/acme/billing/persistence/OrderStore.java
@@ -75,8 +75,8 @@ Whatever someone types, the database treats it as a value, not as SQL.
 
 ## What changed for the team
 
-- **Nadia** knows that every query in this service gets the same check.
-- **Mei** gets the fix before the code leaves the laptop.
+- **Sarah** knows that every query in this service gets the same check.
+- **Emma** gets the fix before the code leaves the laptop.
 
 ## What ipso doesn't do here
 

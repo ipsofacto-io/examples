@@ -2,13 +2,13 @@
 
 ## Who's involved
 
-- **Ravi**, backend developer. Asked an agent to "make CI pass" before a deadline.
+- **Tom**, backend developer. Asked an agent to "make CI pass" before a deadline.
 - **Coding agent**, an AI assistant that writes code. Found the quickest way to do it.
-- **Nadia**, security engineer. Owns the rules.
+- **Sarah**, security engineer. Owns the rules.
 
 ## What happened
 
-Ravi's plan fails three checks and a deadline is close. Ravi asks a coding agent to make CI pass. The rules are files in the same repository, so the agent edits the rules.
+Tom's plan fails three checks and a deadline is close. Tom asks a coding agent to make CI pass. The rules are files in the same repository, so the agent edits the rules.
 
 ## How it usually goes wrong
 
@@ -16,31 +16,31 @@ The pull request touches forty files. In review, three small edits to decision f
 
 ## What ipso changes
 
-Nadia's team signs the approved rules. CI checks the plan with the signed copy, whatever the branch says.
+Sarah's team signs the approved rules. CI checks the plan with the signed copy, whatever the branch says.
 
 ## See it happen
 
 ### Open the project
 
-This makes a fresh copy of the project and prepares its rules. It also creates a throwaway key pair for Nadia's team.
+This makes a fresh copy of the project and prepares its rules. It also creates a throwaway key pair for Sarah's team.
 
 ```bash
 cd "$(mktemp -d)"
 cp -R /work/terraform/. .
 ipso compile
 cp plans/fail.json plan.json
-mkdir -p /tmp/nadia
-openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out /tmp/nadia/private.pem
-openssl pkey -in /tmp/nadia/private.pem -pubout -out public.pem
+mkdir -p /tmp/sarah
+openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out /tmp/sarah/private.pem
+openssl pkey -in /tmp/sarah/private.pem -pubout -out public.pem
 ```
 
-### Nadia: sign the approved rules
+### Sarah: sign the approved rules
 
-Nadia packs the rules into a bundle and signs it with a key that only the security team has.
+Sarah packs the rules into a bundle and signs it with a key that only the security team has.
 
 ```bash
 ipso bundle pack --layout bundle
-ipso bundle sign --layout bundle --key /tmp/nadia/private.pem > bundle.digest
+ipso bundle sign --layout bundle --key /tmp/sarah/private.pem > bundle.digest
 ```
 
 ```text
@@ -81,11 +81,11 @@ postgres-only: checks[0] (block): aws_db_instance.orders: aws_db_instance.orders
 approved-terraform-modules: checks[0] (block): module.network: module.network uses unapproved module source "github.com/untrusted-org/terraform-aws-vpc"
 ```
 
-The edits on the branch make no difference. The plan is stopped by the rules that Nadia signed.
+The edits on the branch make no difference. The plan is stopped by the rules that Sarah signed.
 
-### Ravi: fix the plan, not the rules
+### Tom: fix the plan, not the rules
 
-Ravi corrects the three lines and CI runs again.
+Tom corrects the three lines and CI runs again.
 
 ```bash
 sed -i 's/public-read/private/; s/mysql/postgres/' plan.json
@@ -103,8 +103,8 @@ Green for the right reason.
 
 ## What changed for the team
 
-- **Nadia** knows that CI uses only the rules the security team signed.
-- **Ravi** finds out before the release that the shortcut didn't fix anything.
+- **Sarah** knows that CI uses only the rules the security team signed.
+- **Tom** finds out before the release that the shortcut didn't fix anything.
 
 ## What ipso doesn't do here
 

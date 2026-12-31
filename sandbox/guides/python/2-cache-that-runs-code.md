@@ -2,12 +2,12 @@
 
 ## Who's involved
 
-- **Ravi**, backend developer. Makes a slow page faster.
-- **Nadia**, security engineer.
+- **Tom**, backend developer. Makes a slow page faster.
+- **Sarah**, security engineer.
 
 ## What happened
 
-Ravi stores results in a cache file and reads them back with pickle. The page is ten times faster.
+Tom stores results in a cache file and reads them back with pickle. The page is ten times faster.
 
 ## How it usually goes wrong
 
@@ -29,7 +29,7 @@ cp -R /work/python/. .
 ipso compile
 ```
 
-### Ravi: write the cache
+### Tom: write the cache
 
 A small new file in the infrastructure package.
 
@@ -50,7 +50,7 @@ no-pickle: checks[0] (block): python.no-pickle shop/infra/cache.py:5
 
 Stopped, with the file and the line.
 
-### Ravi: use JSON
+### Tom: use JSON
 
 The results are plain numbers and text, so JSON is enough.
 
@@ -73,8 +73,8 @@ The page still has its cache, and a cache file is only data again.
 
 ## What changed for the team
 
-- **Ravi** keeps the faster page.
-- **Nadia** doesn't need to be in every review about speed.
+- **Tom** keeps the faster page.
+- **Sarah** doesn't need to be in every review about speed.
 
 ## What ipso doesn't do here
 

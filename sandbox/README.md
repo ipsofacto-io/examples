@@ -18,12 +18,12 @@ If you prefer to read first, open a story from the tables below. The commands an
 
 The stories happen at a small online shop.
 
-- **Ravi**, backend developer. Has a deadline and wants the change to go out.
-- **Mei**, payments developer. Owns the billing service.
-- **Ines**, platform engineer. Reviews the infrastructure and is on call when it breaks.
-- **Nadia**, security engineer. Owns the rules that nobody may skip.
-- **Oskar**, staff engineer. Made most of the decisions that others have to follow.
-- **A coding agent**, which writes code for Ravi and Mei and doesn't know what the team decided.
+- **Tom**, backend developer. Has a deadline and wants the change to go out.
+- **Emma**, payments developer. Owns the billing service.
+- **Kate**, platform engineer. Reviews the infrastructure and is on call when it breaks.
+- **Sarah**, security engineer. Owns the rules that nobody may skip.
+- **James**, staff engineer. Made most of the decisions that others have to follow.
+- **A coding agent**, which writes code for Tom and Emma and doesn't know what the team decided.
 
 ## The stories
 
@@ -33,7 +33,7 @@ The stories happen at a small online shop.
 
 | Story | What ipso does |
 | --- | --- |
-| [Ravi's plan breaks three rules that Ravi has never seen](guides/core/1-risky-plan.md) | Checks a Terraform plan and names the three decisions it breaks, before anyone reviews it. |
+| [Tom's plan breaks three rules that Tom has never seen](guides/core/1-risky-plan.md) | Checks a Terraform plan and names the three decisions it breaks, before anyone reviews it. |
 | [A coding agent is about to lose the shop's cents](guides/core/2-agent-money.md) | Gives the decision to a coding agent, and stops the edit that ignores it. |
 | [The security scan is clean because it never finished](guides/core/3-silent-scan.md) | Tells a finished security scan from one that crashed and reported nothing. |
 | [A good new rule blocks everyone on its first day](guides/core/4-old-bucket.md) | Sets aside the problems you already had and stops only the new ones. |
@@ -81,9 +81,9 @@ The stories happen at a small online shop.
 
 `bash sandbox/launch.sh atlantis`
 
-Ines applies Terraform from pull requests with Atlantis. Ravi wants to test a service from home and opens its endpoint to the internet. The pull request has one changed line and a harmless title, and Ines has ten others to read.
+Kate applies Terraform from pull requests with Atlantis. Tom wants to test a service from home and opens its endpoint to the internet. The pull request has one changed line and a harmless title, and Kate has ten others to read.
 
-This sandbox starts a real Atlantis and a small Git server on your machine, with two pull requests from Ravi:
+This sandbox starts a real Atlantis and a small Git server on your machine, with two pull requests from Tom:
 
 1. **Open the endpoint.** The team decided that endpoints stay private, so the plan fails. The comment from Atlantis names the resource and the reason. If someone writes `atlantis apply`, there's no plan to apply.
 2. **Keep the endpoint private.** The plan passes, with a warning that the endpoint has no owner. The team decided that a missing owner shouldn't stop a change, so `atlantis apply` works.
@@ -105,7 +105,7 @@ docker compose -f sandbox/compose.yaml --profile core build core
 
 The core sandbox also opens from [`.devcontainer/devcontainer.json`](../.devcontainer/devcontainer.json). Type `story` in its terminal to start.
 
-You can also try seven stories in the browser at [play.ipsoplatform.io](https://play.ipsoplatform.io), once that host is published. The images here are built on your machine and aren't published.
+You can also try seven stories in the browser at [play.ipsoplatform.io](https://play.ipsoplatform.io), which is not open to everyone yet. The images here are built on your machine and aren't published.
 
 ## Change a story
 

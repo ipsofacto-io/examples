@@ -2,16 +2,16 @@
 
 ## Who's involved
 
-- **Mei**, payments developer. Gets the support tickets.
-- **Ravi**, backend developer. Changed one line.
+- **Emma**, payments developer. Gets the support tickets.
+- **Tom**, backend developer. Changed one line.
 
 ## What happened
 
-Ravi tidies up the orders service and drops an await by accident. The tests pass, because in the tests the payment always succeeds.
+Tom tidies up the orders service and drops an await by accident. The tests pass, because in the tests the payment always succeeds.
 
 ## How it usually goes wrong
 
-In production a payment fails now and then. The order is confirmed anyway, because the code never waited for the answer. Mei hears about it from customers.
+In production a payment fails now and then. The order is confirmed anyway, because the code never waited for the answer. Emma hears about it from customers.
 
 ## What ipso changes
 
@@ -29,7 +29,7 @@ cp -R /work/typescript/. .
 ipso compile
 ```
 
-### Ravi: drop the await
+### Tom: drop the await
 
 This is the whole change.
 
@@ -44,7 +44,7 @@ grep -n 'chargeOrder(' services/orders/index.ts
 
 One missing word. It's easy to miss in review.
 
-### Ravi: check the code
+### Tom: check the code
 
 ESLint reads the types, so it knows that chargeOrder returns a Promise.
 
@@ -58,7 +58,7 @@ no-floating-promises: checks[0] (block): @typescript-eslint/no-floating-promises
 
 Stopped, with the file and the line.
 
-### Ravi: put it back
+### Tom: put it back
 
 The order waits for the payment again.
 
@@ -75,9 +75,9 @@ A failed payment now fails the order, where the code can handle it.
 
 ## What changed for the team
 
-- **Mei** gets no more tickets about orders that were never paid.
-- **Ravi** finds the missing word before the merge.
+- **Emma** gets no more tickets about orders that were never paid.
+- **Tom** finds the missing word before the merge.
 
 ## What ipso doesn't do here
 
-The check makes sure that the code waits for the payment. What it does when the payment fails is still up to Ravi.
+The check makes sure that the code waits for the payment. What it does when the payment fails is still up to Tom.

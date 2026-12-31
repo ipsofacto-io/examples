@@ -4,7 +4,7 @@
 
 Working sample projects showing [ipso](https://github.com/ipsofacto-io/ipso) engineering decisions enforced across TypeScript, JVM, Python, Terraform, Kubernetes, agent hooks, supply-chain evidence, Atlantis, multi-cloud IaC tools, and CI platforms.
 
-Try the CLI in the browser at [play.ipsoplatform.io](https://play.ipsoplatform.io) once that host is published. For native speed, including Kubernetes, language engines, the control plane, and Atlantis, start a local sandbox from [`sandbox/`](sandbox/).
+Try the CLI in the browser at [play.ipsoplatform.io](https://play.ipsoplatform.io), which is not open to everyone yet. For native speed, including Kubernetes, language engines, the control plane, and Atlantis, start a local sandbox from [`sandbox/`](sandbox/).
 
 Each canonical stack holds ten accepted decisions across TypeScript, JVM, Terraform, and Kubernetes, paired with long-lived passing and failing branches verified in GitHub Actions.
 

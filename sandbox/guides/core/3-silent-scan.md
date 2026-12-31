@@ -2,12 +2,12 @@
 
 ## Who's involved
 
-- **Nadia**, security engineer. Approves the release.
-- **Ravi**, backend developer. Fixes what the scan finds.
+- **Sarah**, security engineer. Approves the release.
+- **Tom**, backend developer. Fixes what the scan finds.
 
 ## What happened
 
-It's release day. The security report lists zero problems, and Nadia is about to approve.
+It's release day. The security report lists zero problems, and Sarah is about to approve.
 
 ## How it usually goes wrong
 
@@ -30,7 +30,7 @@ ipso compile
 cp evidence/snyk-failed.json report.json
 ```
 
-### Nadia: open the report
+### Sarah: open the report
 
 This is the file behind the dashboard. It's a small sample, so you don't need a Snyk account.
 
@@ -44,7 +44,7 @@ cat report.json
 
 The list of findings is empty, and that's all the dashboard shows. Right next to it, the status says that the scan failed.
 
-### Nadia: let ipso read it
+### Sarah: let ipso read it
 
 Same file, but now it's checked against the decision.
 
@@ -58,7 +58,7 @@ lodash-advisory-closed: checks[0] (block): error: scan-failed: scan failed
 
 ipso doesn't count an unfinished scan as a pass.
 
-### Nadia: run the scan again
+### Sarah: run the scan again
 
 This time the scanner finishes and writes a new report.
 
@@ -73,9 +73,9 @@ lodash-advisory-closed: checks[0] (block): open finding: SNYK-JS-LODASH-590103
 
 Here's the real problem. The empty report was hiding it.
 
-### Ravi: upgrade lodash and scan once more
+### Tom: upgrade lodash and scan once more
 
-Ravi moves to a fixed version. This is the report of the next scan.
+Tom moves to a fixed version. This is the report of the next scan.
 
 ```bash
 cp evidence/snyk-pass.json report.json
@@ -88,7 +88,7 @@ lodash-advisory-closed: checks[0] (block): pass
 
 The scan finished and the flaw is gone. Now the green result means something.
 
-### Nadia: ask the same about the tests
+### Sarah: ask the same about the tests
 
 A test job that never started can fool a release in the same way. The long value is the commit to release.
 
@@ -104,8 +104,8 @@ The unit tests didn't run for this commit. ipso reports it instead of staying qu
 
 ## What changed for the team
 
-- **Nadia** approves because the scan ran and passed, not because a list was empty.
-- **Ravi** gets the exact advisory to fix, before the release.
+- **Sarah** approves because the scan ran and passed, not because a list was empty.
+- **Tom** gets the exact advisory to fix, before the release.
 
 ## What ipso doesn't do here
 
